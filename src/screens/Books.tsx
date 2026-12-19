@@ -3,6 +3,7 @@ import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react'
 import { NavPage, SectionTitle } from '../components/ui'
 import { BOOKS, pageUrl, type Book } from '../data/books'
 import { useStore } from '../store'
+import { Spinner } from '../components/ui'
 
 /** 回忆录页里的「家里的回忆集」书架：预设的已出版书籍，点封面即可阅读 */
 export function BookShelf() {
@@ -76,6 +77,22 @@ export function BookReader({ id }: { id: string }) {
   const cur = useRef<Leaf | null>(null)
   const drag = useRef<{ x: number; y: number; dir: Dir | null } | null>(null)
   const total = book?.pages ?? 1
+  const showToast = useStore(s => s.showToast)
+  // 整本书的页面图片全部加载完才能翻：先预加载，没好之前提示「正在加载」
+  const [loaded, setLoaded] = useState(0)
+  const ready = loaded >= total
+  useEffect(() => {
+    if (!book) return
+    let dead = false, n = 0
+    setLoaded(0)
+    for (let i = 1; i <= book.pages; i++) {
+      const img = new Image()
+      img.onload = img.onerror = () => { if (!dead) setLoaded(++n) }
+      img.src = pageUrl(book, i)
+    }
+    return () => { dead = true }
+  }, [book])
+  const wait = () => { showToast(`PDF 正在加载（${loaded}/${total}），请稍等`); return true }
 
   // 按可用空间把整页放进去，不被底部按钮和标签栏遮挡
   useLayoutEffect(() => {
@@ -97,7 +114,7 @@ export function BookReader({ id }: { id: string }) {
   }, [book, page, total])
 
   const put = (l: Leaf | null) => { cur.current = l; setLeaf(l) }
-  const jump = (n: number) => { if (!busy.current) setPage(Math.min(total, Math.max(1, n))) }
+  const jump = (n: number) => { if (!ready) { wait(); return } if (!busy.current) setPage(Math.min(total, Math.max(1, n))) }
 
   const run = (dir: Dir, from: number, to: number, done: () => void) => {
     cancelAnimationFrame(raf.current)
@@ -117,6 +134,7 @@ export function BookReader({ id }: { id: string }) {
     run(dir, from, to, () => { put(null); busy.current = false; if (completed) setPage(p => p + (dir === 'next' ? 1 : -1)) })
   }
   const flip = (dir: Dir) => {
+    if (!ready) { wait(); return }
     if (busy.current || (dir === 'next' && page >= total) || (dir === 'prev' && page <= 1)) return
     if (reduceMotion()) { jump(page + (dir === 'next' ? 1 : -1)); return }
     busy.current = true
@@ -127,6 +145,7 @@ export function BookReader({ id }: { id: string }) {
   if (!book) return <NavPage title="回忆集" onBack={() => history.back()}><div className="p-10 text-center text-gray">这本书不存在</div></NavPage>
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!ready) { wait(); return }
     if (busy.current) return
     drag.current = { x: e.clientX, y: e.clientY, dir: null }
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -171,7 +190,7 @@ export function BookReader({ id }: { id: string }) {
     <div className="shrink-0 px-5 pt-2.5 flex flex-col gap-1" style={{ background: '#FEFCF6', boxShadow: '0 -2px 6px rgba(0,0,0,.05)', paddingBottom: 'calc(max(var(--safe-bottom), 14px) + 64px + 6px)' }}>
       <div className="flex items-center gap-3">
         <button onClick={() => flip('prev')} disabled={page === 1} aria-label="上一页" className="press w-10 h-10 rounded-full flex items-center justify-center text-olive disabled:opacity-30" style={{ background: 'rgba(73,88,63,.1)' }}><ChevronLeft size={22} /></button>
-        <input type="range" min={1} max={total} value={page} onChange={e => jump(Number(e.target.value))} aria-label="跳转到页码" className="flex-1 accent-[#49583F]" />
+        <input type="range" min={1} max={total} value={page} onChange={e => jump(Number(e.target.value))} aria-label="跳转到页码" aria-busy={!ready} className="flex-1 accent-[#49583F]" />
         <button onClick={() => flip('next')} disabled={page === total} aria-label="下一页" className="press w-10 h-10 rounded-full flex items-center justify-center text-olive disabled:opacity-30" style={{ background: 'rgba(73,88,63,.1)' }}><ChevronRight size={22} /></button>
       </div>
       <div className="text-xs text-gray text-center" aria-live="polite">第 {page} / {total} 页</div>
@@ -197,6 +216,13 @@ export function BookReader({ id }: { id: string }) {
                 <Strip i={0} w={box.w} h={box.h} src={pageUrl(book, leafNo)} angle={angle} bend={bend} last={false} />
               </div>
             )}
+          </div>
+        )}
+        {!ready && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 text-olive pointer-events-none" style={{ background: 'rgba(250,247,238,.72)' }} role="status" aria-live="polite">
+            <Spinner size={28} />
+            <div className="text-base font-semibold">PDF 正在加载…</div>
+            <div className="text-sm text-gray">{loaded} / {total} 页，加载完才能翻页</div>
           </div>
         )}
       </div>
