@@ -1,21 +1,19 @@
 import { useState } from 'react'
-import { ArrowRight, ArrowUp, BadgeCheck, BatteryLow, ChevronRight, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
+import { ArrowUp, BadgeCheck, BatteryLow, ChevronRight, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
 import { Screen } from '../components/Screen'
-import { Avatar, Card, PlusCircle, XMark, TOPIC_TINT, LinearProgress } from '../components/ui'
-import { chapters, notices, reviewQueue, spokenVersion, suggestions, useStore } from '../store'
+import { Avatar, Card, PlusCircle, XMark, TOPIC_TINT } from '../components/ui'
+import { notices, reviewQueue, spokenVersion, suggestions, useStore } from '../store'
 import { greeting, shortTime } from '../lib/format'
-import { TOPICS } from '../data/types'
 
 const NOTICE_ICON = { 'wifi-off': WifiOff, battery: BatteryLow, pause: CirclePause, question: CircleHelp }
 
 export default function HomeScreen() {
   const st = useStore()
-  const { stories, questions, elderCall, elderName, userName, device, push, openOverlay, setTab, addQuestion, removeQuestion } = st
+  const { stories, questions, elderCall, userName, device, push, openOverlay, addQuestion, removeQuestion } = st
   const [draft, setDraft] = useState('')
   const queue = reviewQueue(stories)
   const urgent = notices(st).find(n => n.urgent)
   const sugg = suggestions(st)
-  const done = chapters(stories).length
   const empty = draft.trim() === ''
 
   const send = () => {
@@ -121,18 +119,6 @@ export default function HomeScreen() {
         <Card><span className="flex items-center gap-2 text-[15px] font-semibold text-olive"><BadgeCheck size={18} />所有故事都核对好了</span></Card>
       )}
 
-      {/* 回忆录进度 */}
-      <button onClick={() => setTab('memoir')} className="press text-left">
-        <Card fill="#F6E9D6" stroke={false}>
-          <div className="flex flex-col gap-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-ink">{elderName}的人生故事 · 已完成 {done} / {TOPICS.length} 章</span>
-              <ArrowRight size={16} className="text-clay" />
-            </div>
-            <LinearProgress value={done} total={TOPICS.length} />
-          </div>
-        </Card>
-      </button>
     </Screen>
   )
 }
