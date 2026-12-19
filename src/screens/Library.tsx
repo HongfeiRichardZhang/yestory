@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Search, SearchX } from 'lucide-react'
 import { Screen } from '../components/Screen'
-import { Card, PageHeader, StatusPill, StoryArt } from '../components/ui'
-import { polished, storiesByDate, useStore } from '../store'
+import { Card, LinearProgress, PageHeader, StatusPill, StoryArt } from '../components/ui'
+import { chapters, polished, storiesByDate, useStore } from '../store'
 import { formatDuration } from '../lib/format'
 import { TOPICS, type Story, type Topic } from '../data/types'
 
@@ -25,6 +25,8 @@ export const StoryCard = ({ story }: { story: Story }) => (
 export default function LibraryScreen() {
   const stories = useStore(s => s.stories)
   const push = useStore(s => s.push)
+  const done = chapters(stories).length
+  const confirmed = stories.filter(s => s.status === 'confirmed').length
   const [query, setQuery] = useState('')
   const [topic, setTopic] = useState<Topic | null>(null)
   const results = useMemo(() => storiesByDate(stories).filter(s => {
@@ -44,6 +46,11 @@ export default function LibraryScreen() {
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索故事、人物或地点" aria-label="搜索故事" className="flex-1 min-w-0 bg-transparent text-base text-ink" />
       </label>
       <PageHeader title="记忆库" subtitle="把家人的故事、照片和声音好好珍藏。" />
+      <section className="flex flex-col gap-2" aria-label="回忆录整理进度">
+        <div className="text-xs font-bold text-clay">回忆录整理进度</div>
+        <div className="text-[17px] font-medium text-ink">已完成 {done} / {TOPICS.length} 个章节 · {confirmed} 个故事</div>
+        <LinearProgress value={done} total={TOPICS.length} />
+      </section>
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5">
         {chip('全部', topic === null, () => setTopic(null))}
         {TOPICS.map(t => chip(t, topic === t, () => setTopic(t)))}
