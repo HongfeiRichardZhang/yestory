@@ -80,16 +80,8 @@ export const Avatar = ({ text, size = 44, fill = '#D0DAC4' }: { text: string; si
 )
 
 export const MemberAvatar = ({ member, size = 44 }: { member: Member; size?: number }) => {
-  const st = member.role === '故事讲述者' ? { fill: '#BD6C52', text: '#fff', badge: '' }
-    : member.role === '管理员' ? { fill: '#49583F', text: '#fff', badge: '' }
-      : { fill: '#CADBE4', text: '#3E5866', badge: '' }
-  return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <div className="rounded-full flex items-center justify-center font-serif font-bold w-full h-full" style={{ background: st.fill, color: st.text, fontSize: size * 0.4 }}>{member.name.slice(-1)}</div>
-      {st.badge && <div className="absolute -right-[3px] -bottom-[3px] rounded-full bg-peach flex items-center justify-center text-olive font-bold"
-        style={{ width: size * 0.38, height: size * 0.38, fontSize: size * 0.2, border: '2px solid #FEFCF6' }}>{st.badge}</div>}
-    </div>
-  )
+  const kind: CartoonKind = member.relation.includes('爷') ? 'grandpa' : member.relation.includes('奶') ? 'grandma' : 'youth'
+  return <CartoonAvatar kind={kind} size={size} />
 }
 
 export const StatusPill = ({ status }: { status: StoryStatus }) => (
@@ -212,11 +204,11 @@ export const Toast = ({ text }: { text: string | null }) =>
 export { topicNumber }
 
 /** 卡通头像：爷爷（鸭舌帽 + 圆眼镜）、奶奶（发髻）、Family C 的老人（白发 + 方眼镜） */
-export type CartoonKind = 'grandpa' | 'grandma' | 'elder'
+export type CartoonKind = 'grandpa' | 'grandma' | 'elder' | 'youth'
 const SKIN = '#F4D4B4'
 export const CartoonAvatar = ({ kind, size = 44 }: { kind: CartoonKind; size?: number }) => {
-  const bg = { grandpa: '#CFE0D2', grandma: '#F3D9CF', elder: '#D3DDEA' }[kind]
-  const shirt = { grandpa: '#7C8B5C', grandma: '#C8745A', elder: '#5E7DA3' }[kind]
+  const bg = { grandpa: '#CFE0D2', grandma: '#F3D9CF', elder: '#D3DDEA', youth: '#F2E3B8' }[kind]
+  const shirt = { grandpa: '#7C8B5C', grandma: '#C8745A', elder: '#5E7DA3', youth: '#4F9C8E' }[kind]
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" className="shrink-0 rounded-full" role="img" aria-hidden>
       <circle cx="50" cy="50" r="50" fill={bg} />
@@ -224,16 +216,18 @@ export const CartoonAvatar = ({ kind, size = 44 }: { kind: CartoonKind; size?: n
       {kind === 'grandma' && <><circle cx="50" cy="15" r="10" fill="#C9C6C2" /><ellipse cx="50" cy="44" rx="29" ry="30" fill="#D8D5D1" /></>}
       {kind === 'elder' && <ellipse cx="50" cy="48" rx="28" ry="28" fill="#EFEDEA" />}
       {kind === 'grandpa' && <ellipse cx="50" cy="52" rx="27" ry="24" fill="#EFEDEA" />}
+      {kind === 'youth' && <ellipse cx="50" cy="44" rx="25" ry="24" fill="#3a2c22" />}
       <rect x="44" y="68" width="12" height="12" rx="4" fill={SKIN} />
       <ellipse cx="50" cy="52" rx="22" ry="25" fill={SKIN} />
       <ellipse cx="28" cy="53" rx="4" ry="6" fill={SKIN} /><ellipse cx="72" cy="53" rx="4" ry="6" fill={SKIN} />
       {kind === 'grandma' && <path d="M27 46 Q30 22 50 22 Q70 22 73 46 Q62 34 50 34 Q38 34 27 46Z" fill="#D8D5D1" />}
       {kind === 'elder' && <path d="M30 40 Q50 20 70 40 Q50 30 30 40Z" fill="#EFEDEA" />}
+      {kind === 'youth' && <path d="M28 46 Q30 24 50 24 Q70 24 72 46 Q62 34 50 36 Q38 34 28 46Z" fill="#3a2c22" />}
       {kind === 'grandpa' && <><path d="M26 42 Q50 8 74 42 Z" fill="#D9BE95" /><ellipse cx="50" cy="42" rx="28" ry="5" fill="#C6A878" /></>}
       <circle cx="41" cy="53" r="2.6" fill="#3a2c22" /><circle cx="59" cy="53" r="2.6" fill="#3a2c22" />
       <circle cx="35" cy="62" r="4" fill="#F0A58E" opacity=".55" /><circle cx="65" cy="62" r="4" fill="#F0A58E" opacity=".55" />
       <path d="M42 64 Q50 72 58 64" stroke="#8a4b3a" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      {kind !== 'grandma' && <path d="M43 61 Q50 57 57 61" stroke="#EFEDEA" strokeWidth="3.5" fill="none" strokeLinecap="round" />}
+      {(kind === 'grandpa' || kind === 'elder') && <path d="M43 61 Q50 57 57 61" stroke="#EFEDEA" strokeWidth="3.5" fill="none" strokeLinecap="round" />}
       {kind === 'grandpa' && <g stroke="#5b4a3a" strokeWidth="2" fill="none"><circle cx="41" cy="53" r="7" /><circle cx="59" cy="53" r="7" /><path d="M48 52 H52" /></g>}
       {kind === 'elder' && <g stroke="#3b4a5e" strokeWidth="2" fill="none"><rect x="33" y="47" width="15" height="11" rx="3" /><rect x="52" y="47" width="15" height="11" rx="3" /><path d="M48 52 H52" /></g>}
     </svg>
