@@ -58,7 +58,6 @@ function StoryDetail({ id }: { id: string }) {
           <PrimaryButton onClick={() => (openDoubts === 0 ? confirm(story.id) : setWarn(true))}>核对无误，加入回忆录</PrimaryButton>
         </div>
       )}
-      <div className="text-[11px] text-gray text-center">原声会一直保留，回忆录中可扫码收听</div>
     </div>
   )
 
@@ -205,8 +204,8 @@ function DeviceDetail({ id }: { id: string }) {
           <Card><div className="flex flex-col gap-3">
             {d.events.slice(0, 3).map(e => (
               <div key={e.id} className="flex items-start gap-2.5">
-                <span className="w-[52px] shrink-0 text-[11px] font-bold" style={{ color: e.kind === '提醒' ? '#BD6C52' : '#49583F' }}>{e.kind}</span>
-                <div className="flex flex-col gap-0.5"><span className="text-sm text-ink">{e.text}</span><span className="text-[11px] text-gray">{relativeDay(e.date)}</span></div>
+                <span className="w-[52px] shrink-0 text-xs font-bold" style={{ color: e.kind === '提醒' ? '#BD6C52' : '#49583F' }}>{e.kind}</span>
+                <div className="flex flex-col gap-0.5"><span className="text-sm text-ink">{e.text}</span><span className="text-xs text-gray">{relativeDay(e.date)}</span></div>
               </div>))}
           </div></Card>
         </section>

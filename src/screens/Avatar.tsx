@@ -14,7 +14,7 @@ type Phase = 'offline' | 'connecting' | 'ready' | 'thinking' | 'speaking' | 'rec
 interface SR { start: () => void; stop: () => void; abort: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; lang: string; interimResults: boolean }
 
 export default function AvatarScreen() {
-  const { stories, elderCall, elderPhoto, setElderPhoto, addQuestion, showToast, userName, familyName } = useStore()
+  const { stories, elderCall, elderPhoto, setElderPhoto, addQuestion, showToast } = useStore()
   const [phase, setPhase] = useState<Phase>('offline')
   const [draft, setDraft] = useState('')
   const [topic, setTopic] = useState<Topic>('童年经历')
@@ -89,7 +89,7 @@ export default function AvatarScreen() {
           {elderPhoto ? <img src={elderPhoto} alt="" className="w-full h-full object-cover" /> : <Camera size={19} />}
           <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) { setElderPhoto(URL.createObjectURL(f)); showToast('照片已更新（只保存在本机）') } e.target.value = '' }} />
         </label>
-        {connected && <button onClick={disconnect} className="rounded-full text-sm font-medium px-3.5 py-2" style={{ color: GREEN, background: 'rgba(23,89,71,.08)' }}>{userName} · {familyName}</button>}
+        {connected && <button onClick={disconnect} className="rounded-full text-sm font-medium px-3.5 py-2" style={{ color: GREEN, background: 'rgba(23,89,71,.08)' }}>断开</button>}
       </div>
 
       {/* 形象 */}
@@ -100,11 +100,10 @@ export default function AvatarScreen() {
               className={`absolute inset-0 w-full h-full object-cover ${!elderPhoto && connected ? (phase === 'speaking' ? 'avatar-speak' : 'avatar-idle') : ''}`} style={{ objectPosition: 'center 22%' }} />}
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 50%, rgba(0,0,0,.66))' }} />
         <div className="absolute inset-0 p-[17px] flex flex-col text-white">
-          <div className="flex"><span className="text-xs font-medium px-2.5 py-1.5 rounded-full" style={{ background: 'rgba(0,0,0,.42)' }}>AI 合成 · 预设演示版</span></div>
+          <div className="flex"><span className="text-xs font-medium px-2.5 py-1.5 rounded-full" style={{ background: 'rgba(0,0,0,.42)' }}>AI 合成形象</span></div>
           <div className="flex-1" />
-          <div className="flex items-baseline gap-2"><span className="font-serif text-[28px] font-semibold">周守义</span><span className="text-xs flex items-center gap-1"><AudioLines size={12} />演示声音</span></div>
+          <div className="flex items-baseline gap-2"><span className="font-serif text-[28px] font-semibold">周守义</span></div>
           <div className="text-sm">温和、爱讲老故事</div>
-          <div className="text-[11px] mt-1 opacity-80">{AVATAR_PRESET.label}</div>
         </div>
       </div>
 
@@ -133,7 +132,7 @@ export default function AvatarScreen() {
           {phase === 'thinking' && <div className="flex gap-1.5 py-2" aria-hidden>{[0, 1, 2].map(i => <span key={i} className="w-2 h-2 rounded-full pulse-dot" style={{ background: GREEN, animationDelay: `${i * 0.18}s` }} />)}</div>}
         </div>
       ) : (
-        <p className="m-0 text-[13px] text-gray">演示版：回答取自示例故事里{elderCall}的原话，不会连接真实的数字人服务。</p>
+        <p className="m-0 text-[15px] text-gray">点「连接{elderCall}」，就可以和{elderCall}聊聊天了。</p>
       )}
 
       {/* 预设问题 */}

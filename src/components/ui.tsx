@@ -80,8 +80,8 @@ export const Avatar = ({ text, size = 44, fill = '#D0DAC4' }: { text: string; si
 )
 
 export const MemberAvatar = ({ member, size = 44 }: { member: Member; size?: number }) => {
-  const st = member.role === '故事讲述者' ? { fill: '#BD6C52', text: '#fff', badge: '🎙' }
-    : member.role === '管理员' ? { fill: '#49583F', text: '#fff', badge: '★' }
+  const st = member.role === '故事讲述者' ? { fill: '#BD6C52', text: '#fff', badge: '' }
+    : member.role === '管理员' ? { fill: '#49583F', text: '#fff', badge: '' }
       : { fill: '#CADBE4', text: '#3E5866', badge: '' }
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>

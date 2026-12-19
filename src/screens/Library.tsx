@@ -42,7 +42,7 @@ export default function LibraryScreen() {
 
   return (
     <Screen className="flex flex-col gap-4">
-      <div className="pt-2"><PageHeader eyebrow={`${stories.length} 个故事 · ${confirmed} 个已核对`} title="记忆库" subtitle="把家人的故事、照片和声音好好珍藏。" /></div>
+      <div className="pt-2"><PageHeader title="记忆库" subtitle="把家人的故事、照片和声音好好珍藏。" /></div>
 
       {/* 整理状态：先看有什么要核对，再看回忆录整理到哪了 */}
       <div className="flex flex-col gap-2.5">

@@ -74,7 +74,7 @@ export default function HomeScreen() {
               {sugg.map(([topic, text]) => (
                 <button key={text} onClick={() => { addQuestion(text, topic, '主题'); navigator.vibrate?.(8) }}
                   className="press flex items-center gap-2 rounded-xl bg-card p-2.5 min-h-[46px] text-left" style={{ border: '1px solid #E2DCCE' }}>
-                  <span className="shrink-0 text-[11px] font-bold text-olive px-2 py-[3px] rounded-full" style={{ background: TOPIC_TINT[topic] }}>{topic}</span>
+                  <span className="shrink-0 text-xs font-bold text-olive px-2 py-[3px] rounded-full" style={{ background: TOPIC_TINT[topic] }}>{topic}</span>
                   <span className="flex-1 text-[13px] text-ink">{text}</span>
                   <PlusCircle />
                 </button>

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { BookOpen, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react'
 import { NavPage, SectionTitle } from '../components/ui'
 import { BOOKS, pageUrl, type Book } from '../data/books'
 import { useStore } from '../store'
@@ -7,10 +7,9 @@ import { useStore } from '../store'
 /** 回忆录页里的「家里的回忆集」书架：预设的已出版书籍，点封面即可阅读 */
 export function BookShelf() {
   const push = useStore(s => s.push)
-  const showToast = useStore(s => s.showToast)
   return (
     <section className="flex flex-col gap-3">
-      <SectionTitle title="家里的回忆集" trailing="演示档案" />
+      <SectionTitle title="家里的回忆集" />
       {BOOKS.map(b => (
         <button key={b.id} onClick={() => push({ name: 'book', id: b.id })} aria-label={`阅读《${b.title}》`}
           className="press w-full flex gap-4 p-3.5 text-left" style={{ borderRadius: 22, background: '#FEFCF6', border: '1px solid #E2DCCE' }}>
@@ -24,9 +23,6 @@ export function BookShelf() {
           </div>
         </button>
       ))}
-      <button onClick={() => showToast('演示版暂不开放新增回忆集')} className="press w-full h-[60px] rounded-[20px] flex items-center justify-center gap-2 text-ink"
-        style={{ border: '1.5px dashed #B8B29F' }}><Plus size={18} />新增回忆集</button>
-      <p className="m-0 text-xs text-gray">书中人物与内容均为演示档案，封面与肖像为 AI 插画。</p>
     </section>
   )
 }

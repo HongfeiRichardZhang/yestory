@@ -10,7 +10,7 @@ export default function FamilyScreen() {
   const online = devices.filter(d => d.online).length
   return (
     <Screen className="flex flex-col gap-5">
-      <div className="pt-2"><PageHeader eyebrow="家人和故事都在这里" title="家庭成员" subtitle="管理家人和机器人。" /></div>
+      <div className="pt-2"><PageHeader title="家庭" subtitle="管理家人和机器人。" /></div>
 
       <section className="flex flex-col gap-2.5">
         <SectionTitle title="成员列表" />

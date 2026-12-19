@@ -51,9 +51,9 @@ function AskSheet({ onClose }: { onClose: () => void }) {
                 const n = countFor(stories, t), sel = selected === t
                 return (
                   <button key={t} onClick={() => setSelected(sel ? null : t)} aria-pressed={sel} className="press text-left rounded-[14px] bg-card p-3 flex flex-col gap-2" style={{ border: `${sel ? 2 : 1}px solid ${sel ? '#49583F' : '#E2DCCE'}`, padding: sel ? 11 : 12 }}>
-                    <span className="flex items-center gap-2"><span className="w-7 h-7 rounded-[7px] flex items-center justify-center text-[11px] font-bold text-olive tabular-nums" style={{ background: TOPIC_TINT[t] }}>{String(topicNumber(t)).padStart(2, '0')}</span><span className="text-sm font-bold text-ink">{t}</span></span>
+                    <span className="flex items-center gap-2"><span className="w-7 h-7 rounded-[7px] flex items-center justify-center text-xs font-bold text-olive tabular-nums" style={{ background: TOPIC_TINT[t] }}>{String(topicNumber(t)).padStart(2, '0')}</span><span className="text-sm font-bold text-ink">{t}</span></span>
                     <span className="text-xs text-gray truncate">{TOPIC_SUBTITLE[t]}</span>
-                    <span className="text-[11px] font-semibold" style={{ color: n === 0 ? '#BD6C52' : '#49583F' }}>{n === 0 ? '未开始' : `已聊 ${n} 次`}</span>
+                    <span className="text-xs font-semibold" style={{ color: n === 0 ? '#BD6C52' : '#49583F' }}>{n === 0 ? '未开始' : `已聊 ${n} 次`}</span>
                   </button>
                 )
               })}
@@ -91,7 +91,7 @@ function InviteSheet({ onClose }: { onClose: () => void }) {
             <FormRow><input value={name} onChange={e => setName(e.target.value)} placeholder="名字" aria-label="名字" className="w-full bg-transparent text-base" /></FormRow>
             <FormRow><input value={rel} onChange={e => setRel(e.target.value)} placeholder={`和${elderCall}的关系，比如孙女`} aria-label="关系" className="w-full bg-transparent text-base" /></FormRow>
           </FormSection>
-          <FormSection footer="演示版本：点“添加”会直接把家人加入成员列表。">
+          <FormSection>
             <button onClick={share} className="w-full"><FormRow className="justify-start text-olive"><Share size={18} /><span>通过微信或短信发送邀请</span></FormRow></button>
           </FormSection>
         </div>
@@ -127,7 +127,7 @@ function AddDeviceSheet({ onClose }: { onClose: () => void }) {
       right={close => <button disabled={!can} onClick={async () => { setWorking(true); const e = await bind(code, elder.trim()); setWorking(false); setErr(e); if (!e) close() }} className="press h-10 px-4 rounded-full bg-white/80 text-base font-semibold text-olive disabled:opacity-40" style={{ boxShadow: '0 1px 8px rgba(0,0,0,.1)' }}>{working ? '绑定中…' : '绑定'}</button>}>
       {() => (
         <div className="p-5">
-          <FormSection footer={<span style={{ color: err ? '#BD6C52' : undefined }}>{err ?? '编号印在机器人底部。演示版：以 FM- 开头的编号都可绑定。'}</span>}>
+          <FormSection footer={<span style={{ color: err ? '#BD6C52' : undefined }}>{err ?? '编号印在机器人底部。'}</span>}>
             <FormRow><input value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="设备编号，例如 FM-9X8Y7Z" aria-label="设备编号" autoCapitalize="characters" autoCorrect="off" className="w-full bg-transparent text-base" /></FormRow>
             <FormRow><input value={elder} onChange={e => setElder(e.target.value)} placeholder="绑定的老人姓名" aria-label="老人姓名" className="w-full bg-transparent text-base" /></FormRow>
           </FormSection>
@@ -155,14 +155,13 @@ function ebookHtml(withPreface: boolean) {
 function EbookSheet({ onClose }: { onClose: () => void }) {
   const { stories, elderName, showToast } = useStore()
   const ch = chapters(stories), count = stories.filter(s => s.status === 'confirmed').length
-  const [email, setEmail] = useState(''); const [useAI, setUseAI] = useState(true)
+  const [useAI, setUseAI] = useState(true)
   const [phase, setPhase] = useState<'idle' | 'working' | 'done'>('idle'); const [step, setStep] = useState('')
   const [blobUrl, setBlobUrl] = useState<string | null>(null)
-  const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())
   useEffect(() => () => { if (blobUrl) URL.revokeObjectURL(blobUrl) }, [blobUrl])
   const generate = async () => {
     setPhase('working')
-    const steps = useAI ? ['正在整理已核对的故事…', 'AI 正在润色文字…', 'AI 正在写前言…', '正在排版成电子书…', '正在发送邮件…'] : ['正在整理已核对的故事…', '正在排版成电子书…', '正在发送邮件…']
+    const steps = useAI ? ['正在整理已核对的故事…', '正在写前言…', '正在排版成电子书…'] : ['正在整理已核对的故事…', '正在排版成电子书…']
     for (const s of steps) { setStep(s); await new Promise(r => setTimeout(r, 700)) }
     setBlobUrl(URL.createObjectURL(new Blob([ebookHtml(useAI)], { type: 'text/html;charset=utf-8' })))
     setPhase('done')
@@ -173,17 +172,13 @@ function EbookSheet({ onClose }: { onClose: () => void }) {
         <div className="flex-1 scroll-y p-5 flex flex-col gap-5">
           <FormSection header="电子书内容">
             <FormRow><span className="text-sm">《{elderName}的人生故事》</span><span className="text-sm text-gray">{ch.length} 章 · {count} 个故事</span></FormRow>
-            <FormRow><span>用 AI 润色成书</span><Switch on={useAI} onChange={setUseAI} label="用 AI 润色成书" /></FormRow>
-            {useAI && <div className="pb-2.5 text-xs text-gray leading-snug">AI 会统一文风、为每一章写一段过渡语，并写一篇前言。不会改动爷爷说的事实。</div>}
-          </FormSection>
-          <FormSection header="发送到">
-            <FormRow><input value={email} onChange={e => setEmail(e.target.value)} disabled={phase !== 'idle'} type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" placeholder="邮箱地址" aria-label="邮箱地址" className="w-full bg-transparent text-base" /></FormRow>
-          </FormSection>
-          <FormSection footer={phase === 'done' ? '演示版本：邮件没有真的发出，上面的文件是真实生成的，可以直接保存或分享。' : '演示版本：不会真的发送邮件。正式版会由服务器完成 AI 润色并发信。'}>
-            {phase === 'idle' && <button disabled={!valid || ch.length === 0} onClick={generate} className="w-full min-h-11 text-base font-bold text-olive disabled:opacity-40">生成并发送</button>}
+            <FormRow><span>加一篇前言</span><Switch on={useAI} onChange={setUseAI} label="加一篇前言" /></FormRow>
+                      </FormSection>
+          <FormSection>
+            {phase === 'idle' && <button disabled={ch.length === 0} onClick={generate} className="w-full min-h-11 text-base font-bold text-olive disabled:opacity-40">生成电子书</button>}
             {phase === 'working' && <FormRow className="justify-start text-sm"><Spinner size={18} /><span>{step}</span></FormRow>}
             {phase === 'done' && <>
-              <FormRow className="justify-start text-olive"><span>✓</span><span>已发送到 {email}</span></FormRow>
+              <FormRow className="justify-start text-olive"><span>✓</span><span>电子书已生成</span></FormRow>
               <FormRow>
                 <a href={blobUrl ?? '#'} download={`${elderName}的人生故事.html`} className="flex items-center gap-2 text-olive"><Download size={17} />保存电子书</a>
                 {'share' in navigator && <button onClick={() => { void navigator.share({ title: `${elderName}的人生故事`, url: location.origin }).catch(() => showToast('已取消')) }} className="flex items-center gap-1.5 text-olive"><Share size={16} />分享</button>}
@@ -227,7 +222,6 @@ function Preview({ onClose }: { onClose: () => void }) {
               <div className="flex-1" />
               <div className="flex flex-col gap-2.5">
                 <PlayerCard story={story} label={`${story.teller}的原声`} />
-                <div className="flex items-center gap-2 text-xs text-gray"><QrIcon />印成书后，扫码也能听{story.teller}讲这个故事的原声</div>
               </div>
             </article>
           </div>
@@ -242,7 +236,4 @@ function Preview({ onClose }: { onClose: () => void }) {
   )
 }
 
-const QrIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B3228" strokeWidth="1.8" aria-hidden><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3h-3zM20 14v1M14 20h3M20 18v3" strokeLinecap="round" /></svg>
-)
 
