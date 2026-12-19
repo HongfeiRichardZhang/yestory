@@ -15,6 +15,8 @@ export interface ProfileMeta {
   elderName: string; elderCall: string
   userName: string; userRelation: string; familyName: string
   tagline: string
+  /** 卡通头像 */
+  cartoon: 'grandpa' | 'grandma' | 'elder'
   portrait: string
   /** 数字人页「聊聊天」的推荐问题（没写的主题用通用问题） */
   avatarQuestions?: Partial<Record<Topic, string[]>>
@@ -126,7 +128,7 @@ export const videoAnswerFor = (profileId: string, q: string): VideoAnswer | unde
 
 export const PROFILES: ProfileMeta[] = [
   {
-    id: 'chen', elderName: '陈海生', elderCall: '爷爷', userName: '陈沐', userRelation: '孙女', familyName: '陈家', tagline: '爱笑、爱画画的老美术教师', portrait: `${B}preset/chen-portrait.webp`,
+    id: 'chen', cartoon: 'grandpa', elderName: '陈海生', elderCall: '爷爷', userName: '陈沐', userRelation: '孙女', familyName: '陈家', tagline: '爱笑、爱画画的老美术教师', portrait: `${B}preset/chen-portrait.webp`,
     avatarQuestions: {
       童年经历: ['爷爷，你小时候为什么那么盼着下雨呀？'],
       家庭与亲人: ['爷爷，你儿子小时候，最爱听你讲什么故事？', '爷爷，以前你来接我放学，为什么总举着一只红风车？'],
@@ -138,7 +140,7 @@ export const PROFILES: ProfileMeta[] = [
     },
   },
   {
-    id: 'liu', elderName: '刘桂芳', elderCall: '奶奶', userName: '周明', userRelation: '孙子', familyName: '周家', tagline: '话不多、手很巧的裁缝奶奶', portrait: `${B}preset/liu-portrait.webp`,
+    id: 'liu', cartoon: 'grandma', elderName: '刘桂芳', elderCall: '奶奶', userName: '周明', userRelation: '孙子', familyName: '周家', tagline: '话不多、手很巧的裁缝奶奶', portrait: `${B}preset/liu-portrait.webp`,
     avatarQuestions: {
       童年经历: ['奶奶，您小时候家里有缝纫机吗？', '奶奶，您小时候最爱玩什么？'],
       教育经历: ['奶奶，您的裁剪手艺是跟谁学的？'],

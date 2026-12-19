@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { ArrowUp, BatteryLow, ChevronsUpDown, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
+import { Check, ArrowUp, BatteryLow, ChevronsUpDown, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
 import { Screen } from '../components/Screen'
-import { Avatar, Card, PlusCircle, XMark, TOPIC_TINT } from '../components/ui'
+import { CartoonAvatar, Card, PlusCircle, XMark, TOPIC_TINT } from '../components/ui'
 import { notices, reviewQueue, spokenVersion, suggestions, useStore } from '../store'
 import { greeting, shortTime } from '../lib/format'
+import { PROFILES } from '../data/profiles'
 
 const NOTICE_ICON = { 'wifi-off': WifiOff, battery: BatteryLow, pause: CirclePause, question: CircleHelp }
 
 export default function HomeScreen() {
   const st = useStore()
-  const { stories, questions, elderCall, elderName, userName, device, push, openOverlay, addQuestion, removeQuestion } = st
+  const { stories, questions, elderCall, elderName, userName, device, push, openOverlay, addQuestion, removeQuestion, profileId, switchProfile } = st
+  const [menu, setMenu] = useState(false)
+  const cur = PROFILES.find(p => p.id === profileId) ?? PROFILES[0]
   const [draft, setDraft] = useState('')
   const queue = reviewQueue(stories)
   const urgent = notices(st).find(n => n.urgent)
@@ -30,10 +33,30 @@ export default function HomeScreen() {
           <h1 className="m-0 text-[28px] font-medium text-ink leading-tight">{greeting()}，{userName}</h1>
           <p className="m-0 text-sm text-gray">{queue.length === 0 ? '所有故事都已核对，去听听新的吧。' : `${elderCall}最近讲了新故事。`}</p>
         </div>
-        <button onClick={() => openOverlay({ kind: 'profiles' })} aria-label={`当前档案：${elderName}，点击切换`}
-          className="press shrink-0 h-11 pl-1.5 pr-3 rounded-full flex items-center gap-1.5 bg-white" style={{ boxShadow: '0 1px 8px rgba(0,0,0,.1)' }}>
-          <Avatar text={elderName.slice(-1)} size={34} /><span className="text-[15px] font-semibold text-ink">{elderName}</span><ChevronsUpDown size={16} className="text-gray" />
-        </button>
+        <div className="relative shrink-0">
+          <button onClick={() => setMenu(m => !m)} aria-label={`当前档案：${elderName}，点击切换`} aria-expanded={menu} aria-haspopup="menu"
+            className="press h-11 pl-1.5 pr-3 rounded-full flex items-center gap-1.5 bg-white" style={{ boxShadow: '0 1px 8px rgba(0,0,0,.1)' }}>
+            <CartoonAvatar kind={cur.cartoon} size={34} /><span className="text-[15px] font-semibold text-ink">{elderName}</span><ChevronsUpDown size={16} className="text-gray" />
+          </button>
+          {menu && (
+            <>
+              <button aria-label="关闭" onClick={() => setMenu(false)} className="fixed inset-0 z-30 cursor-default" />
+              <div role="menu" className="anim-row absolute right-0 top-[calc(100%+8px)] z-40 w-[260px] rounded-[20px] bg-white p-1.5 flex flex-col" style={{ boxShadow: '0 8px 28px rgba(0,0,0,.18)' }}>
+                {PROFILES.map(p => {
+                  const on = p.id === profileId
+                  return (
+                    <button key={p.id} role="menuitemradio" aria-checked={on} onClick={() => { if (!on) switchProfile(p.id); setMenu(false) }}
+                      className="press flex items-center gap-3 p-2.5 rounded-2xl text-left" style={{ background: on ? '#E4EBDA' : 'transparent' }}>
+                      <CartoonAvatar kind={p.cartoon} size={44} />
+                      <div className="flex-1 min-w-0 flex flex-col"><span className="text-[16px] font-bold text-ink">{p.elderName}</span><span className="text-[13px] text-gray">{p.elderCall} · {p.familyName}</span></div>
+                      {on && <Check size={18} className="text-olive" strokeWidth={2.6} />}
+                    </button>
+                  )
+                })}
+              </div>
+            </>
+          )}
+        </div>
       </header>
 
       {urgent && (() => {
