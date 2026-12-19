@@ -130,6 +130,28 @@ const device = (code: string, name: string, elder: string, room: string, battery
 const settings = (name: string, room: string, v: number): DeviceSettings => ({ name, room, talkedTodayMinutes: 12, askTime: '19:00', sessionMinutes: 15, dndEnabled: true, dndStart: '12:00', dndEnd: '14:00', volume: v })
 const q = (text: string, topic: Topic, source: Question['source'] = '主题'): Question => ({ id: uid('q'), text, topic, source })
 
+/** 陈海生的 10 段「孩子提问 → 爷爷视频回复」演示素材（视频自带声音） */
+export interface VideoAnswer { text: string; video: string; duration: number }
+const CHEN_VIDEOS: [string, VideoAnswer][] = [
+  ["爷爷，你小时候为什么那么盼着下雨呀？", { text: "下起雨来，老屋门口那道浅沟就成了一条小河，能放纸船了。", video: `${B}preset/chen/01.mp4`, duration: 8.0 }],
+  ["爷爷，你还记得自己画的第一张画吗？", { text: "记得，画的是一把茶壶。壶嘴歪得能往回倒水，沈老师没笑我，把壶转了个向让我再看一眼。", video: `${B}preset/chen/02.mp4`, duration: 12.4 }],
+  ["爷爷，你当美术老师的第一堂课，教大家画了什么？", { text: "第一堂课画的是梨，一九七五年九月的事。画完铃一响，前排小姑娘还问我，陈老师，画完的梨归谁吃呀。", video: `${B}preset/chen/03.mp4`, duration: 13.2 }],
+  ["爷爷，你第一次领到工资，买了什么呀？", { text: "头一回领工资，我给自己买了一盒十二色的水彩颜料，扁扁的蓝色铁盒。回去就拿着它画南湖，头一张画得太急，桥和桥底下的影子糊成一块了。", video: `${B}preset/chen/04.mp4`, duration: 17.6 }],
+  ["爷爷，你和奶奶是怎么认识的呀？", { text: "一九七六年五月我去镇图书馆办借书证，忘带照片，问能不能当场画一张。你奶奶林秋月隔着柜台笑，说画可以，证得等照片来了再办。就这么认识了。", video: `${B}preset/chen/05.mp4`, duration: 17.2 }],
+  ["爷爷，你儿子小时候，最爱听你讲什么故事？", { text: "他小时候最爱听我编的一条鱼上岸找鞋的故事，讲到第七天我实在编不动了，他就自己画了条长着四只脚的鱼，说爸你接着讲，鞋我给它画。", video: `${B}preset/chen/06.mp4`, duration: 14.8 }],
+  ["爷爷，以前你来接我放学，为什么总举着一只红风车？", { text: "那红纸风车一举起来，老远就看见了，人堆里你一眼就瞧见。", video: `${B}preset/chen/07.mp4`, duration: 7.4 }],
+  ["爷爷，退休前的最后一堂美术课，你让孩子们画了什么？", { text: "我让孩子们画平常上课的我。收上来一看，十张里有八张，都是我低头找眼镜，眼镜还架在脑门上，看着就想笑。", video: `${B}preset/chen/08.mp4`, duration: 14.8 }],
+  ["爷爷，听说你的画本总会留一页空白，是留给我的吗？", { text: "是啊，豆豆。每回画完一本速写簿，我总留最后一页空着。等你回来，好让你添点什么。上回你添了只戴眼镜的青蛙，还说画的是我。", video: `${B}preset/chen/09.mp4`, duration: 17.4 }],
+  ["爷爷，你还有什么心愿，想和我一起完成呀？", { text: "我想跟你并排坐在湖边，各画一张同样的桥，画完交换，谁也不许改对方的。你奶奶说她来管印章，给咱俩一人盖一个。", video: `${B}preset/chen/10.mp4`, duration: 14.0 }],
+]
+export const VIDEO_ANSWERS: Record<string, Record<string, VideoAnswer>> = { chen: Object.fromEntries(CHEN_VIDEOS) }
+/** 「你」「您」、标点不同也算同一个问题 */
+export const normQ = (q: string) => q.replace(/[您]/g, '你').replace(/[，。？！、?!,\s]/g, '')
+export const videoAnswerFor = (profileId: string, q: string): VideoAnswer | undefined => {
+  const m = VIDEO_ANSWERS[profileId]; if (!m) return undefined
+  const k = Object.keys(m).find(x => normQ(x) === normQ(q)); return k ? m[k] : undefined
+}
+
 export const PROFILES: ProfileMeta[] = [
   { id: 'zhou', elderName: '周守义', elderCall: '爷爷', userName: '周明', userRelation: '孙子', familyName: '周家', tagline: '温和、爱讲老故事', portrait: `${B}preset/avatar-portrait.webp` },
   {
@@ -147,13 +169,13 @@ export const PROFILES: ProfileMeta[] = [
   {
     id: 'chen', elderName: '陈海生', elderCall: '爷爷', userName: '陈沐', userRelation: '孙女', familyName: '陈家', tagline: '爱笑、爱画画的老美术教师', portrait: `${B}preset/chen-portrait.webp`,
     avatarQuestions: {
-      童年经历: ['爷爷，您小时候和阿良怎么折纸船？', '爷爷，您生在嘉兴哪里？'],
-      家庭与亲人: ['爷爷，太爷爷箍桶的事给我讲讲？', '爷爷，我的小名豆豆是怎么来的？', '爷爷，爸爸小时候最爱听什么故事？'],
-      教育经历: ['爷爷，您第一次画画是什么时候？'],
-      职业生涯: ['爷爷，您教了多少年美术？', '爷爷，第一次领工资您买了什么？'],
-      爱情与婚姻: ['爷爷，您和奶奶是怎么认识的？', '爷爷，那两只搪瓷杯是怎么回事？'],
+      童年经历: ['爷爷，你小时候为什么那么盼着下雨呀？', '爷爷，您小时候和阿良怎么折纸船？'],
+      家庭与亲人: ['爷爷，你儿子小时候，最爱听你讲什么故事？', '爷爷，以前你来接我放学，为什么总举着一只红风车？', '爷爷，太爷爷箍桶的事给我讲讲？', '爷爷，我的小名豆豆是怎么来的？'],
+      教育经历: ['爷爷，你还记得自己画的第一张画吗？'],
+      职业生涯: ['爷爷，你当美术老师的第一堂课，教大家画了什么？', '爷爷，你第一次领到工资，买了什么呀？', '爷爷，退休前的最后一堂美术课，你让孩子们画了什么？', '爷爷，您教了多少年美术？'],
+      爱情与婚姻: ['爷爷，你和奶奶是怎么认识的呀？', '爷爷，那两只搪瓷杯是怎么回事？'],
       旅行经历: ['爷爷，您常去南湖边做什么？'],
-      人生感悟: ['爷爷，荷花风车是怎么来的？', '爷爷，您为什么每本速写簿都留一页空着？'],
+      人生感悟: ['爷爷，听说你的画本总会留一页空白，是留给我的吗？', '爷爷，你还有什么心愿，想和我一起完成呀？', '爷爷，荷花风车是怎么来的？'],
     },
   },
 ]

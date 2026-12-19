@@ -2,7 +2,7 @@ import type { Story, Topic } from '../data/types'
 import { AVATAR_PRESET } from '../data/preset'
 import { AVATAR_MAP } from '../data/profiles'
 
-export interface AvatarReply { text: string; source?: string; known: boolean; audio?: string }
+export interface AvatarReply { text: string; source?: string; known: boolean; audio?: string; video?: string; duration?: number }
 
 const RULES: { keys: string[]; story: number }[] = [
   { keys: ['工资', '第一份工作', '上海', '工厂', '厂里', '火车'], story: 0 },

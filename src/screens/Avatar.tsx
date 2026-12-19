@@ -6,7 +6,7 @@ import { useStore } from '../store'
 import { AVATAR_QUESTIONS, TOPICS, type Topic } from '../data/types'
 import { answerFor, type AvatarReply } from '../lib/avatarDemo'
 import { AVATAR_PRESET } from '../data/preset'
-import { PROFILES } from '../data/profiles'
+import { PROFILES, videoAnswerFor } from '../data/profiles'
 
 const GREEN = '#175947'
 
@@ -52,14 +52,16 @@ export default function AvatarScreen() {
     setAsked(text); setReply(null); setShown(''); setPhase('thinking')
     timers.current.push(setTimeout(() => {
       const preset = AVATAR_PRESET.answers[text]
-      const r: AvatarReply = preset ? { text: preset.text, source: preset.source, known: true, audio: preset.audio } : answerFor(text, stories, elderCall)
-      if (r.audio) playClip(r.audio)   // 若浏览器拦截自动播放，用户点「朗读」即可
+      const va = videoAnswerFor(profileId, text)
+      const r: AvatarReply = va ? { text: va.text, known: true, video: va.video, duration: va.duration } : preset ? { text: preset.text, source: preset.source, known: true, audio: preset.audio } : answerFor(text, stories, elderCall)
+      if (r.audio && !r.video) playClip(r.audio)   // 若浏览器拦截自动播放，用户点「朗读」即可
       setReply(r); setPhase('speaking')
       let i = 0
       const chars = Array.from(r.text)
+      const step = r.video && r.duration ? Math.max(55, (r.duration * 1000 * 0.92) / Math.ceil(chars.length / 2)) : 55   // 视频回复：字幕跟着视频走
       const tick = () => {
         i = Math.min(i + 2, chars.length); setShown(chars.slice(0, i).join(''))
-        if (i < chars.length) timers.current.push(setTimeout(tick, 55)); else setPhase('ready')
+        if (i < chars.length) timers.current.push(setTimeout(tick, step)); else if (!r.video) setPhase('ready')
       }
       tick()
     }, 1100))
@@ -97,7 +99,10 @@ export default function AvatarScreen() {
 
       {/* 形象 */}
       <div className="relative overflow-hidden" style={{ aspectRatio: '0.96', borderRadius: 24, background: 'linear-gradient(135deg, rgba(23,89,71,.8), #175947)' }}>
-        {!elderPhoto && AVATAR_PRESET.idleVideo
+        {phase === 'speaking' && reply?.video
+          ? <video key={reply.video} src={reply.video} autoPlay playsInline onEnded={() => setPhase('ready')} onClick={e => { const v = e.currentTarget; if (v.paused) void v.play() }}
+              className="absolute inset-0 w-full h-full object-cover" />
+          : !elderPhoto && AVATAR_PRESET.idleVideo
           ? <video src={AVATAR_PRESET.idleVideo} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />
           : <img src={elderPhoto ?? meta.portrait} alt={elderPhoto ? '老人的照片' : '数字人预设形象（占位）'}
               className={`absolute inset-0 w-full h-full object-cover ${!elderPhoto && connected ? (phase === 'speaking' ? 'avatar-speak' : 'avatar-idle') : ''}`} style={{ objectPosition: 'center 22%' }} />}
