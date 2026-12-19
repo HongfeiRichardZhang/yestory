@@ -32,12 +32,15 @@ export default function AvatarScreen() {
   const connect = () => { setPhase('connecting'); timers.current.push(setTimeout(() => setPhase('ready'), 900)) }
   const disconnect = () => { stopAll(); setPhase('offline'); setReply(null); setShown(''); setAsked('') }
 
-  const speak = (text: string) => {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 0.9; u.pitch = 0.85
-    window.speechSynthesis.speak(u)
+  // 老人的回答一律播放事先录好的原声（与记忆库里的录音同一音色），不用浏览器自带的机器朗读
+  const [playing, setPlaying] = useState(false)
+  const playClip = (url: string) => {
+    clip.current?.pause()
+    const a = new Audio(url); clip.current = a
+    a.onplay = () => setPlaying(true); a.onpause = () => setPlaying(false); a.onended = () => setPlaying(false)
+    a.play().catch(() => setPlaying(false))
   }
+  const toggleClip = (url: string) => { if (playing) clip.current?.pause(); else playClip(url) }
 
   const ask = (q: string) => {
     const text = q.trim()
@@ -46,8 +49,8 @@ export default function AvatarScreen() {
     setAsked(text); setReply(null); setShown(''); setPhase('thinking')
     timers.current.push(setTimeout(() => {
       const preset = AVATAR_PRESET.answers[text]
-      const r: AvatarReply = preset ? { text: preset.text, source: preset.source, known: true } : answerFor(text, stories)
-      if (preset?.audio) { clip.current?.pause(); clip.current = new Audio(preset.audio); clip.current.play().catch(() => {}) }
+      const r: AvatarReply = preset ? { text: preset.text, source: preset.source, known: true, audio: preset.audio } : answerFor(text, stories)
+      if (r.audio) playClip(r.audio)   // 若浏览器拦截自动播放，用户点「朗读」即可
       setReply(r); setPhase('speaking')
       let i = 0
       const chars = Array.from(r.text)
@@ -118,7 +121,7 @@ export default function AvatarScreen() {
           {phase !== 'speaking' && reply.source && <div className="text-xs flex items-center gap-1" style={{ color: GREEN }}><BookMarked size={13} />口述记忆 · {reply.source}</div>}
           {phase !== 'speaking' && (
             <div className="flex gap-2 flex-wrap">
-              <button onClick={() => speak(reply.text)} className="press text-xs rounded-full px-3 py-1.5 flex items-center gap-1" style={{ background: 'rgba(23,89,71,.09)', color: GREEN }}><Volume2 size={13} />朗读</button>
+              {reply.audio && <button onClick={() => toggleClip(reply.audio!)} className="press text-xs rounded-full px-3 py-1.5 flex items-center gap-1" style={{ background: 'rgba(23,89,71,.09)', color: GREEN }}>{playing ? <><Square size={12} fill="currentColor" />停止</> : <><Volume2 size={13} />朗读</>}</button>}
               {!reply.known && <button onClick={() => { addQuestion(`${elderCall}，${asked.replace(/^爷爷，/, '')}`, undefined, '自定义'); showToast('已加入今晚的提问') }}
                 className="press text-xs rounded-full px-3 py-1.5" style={{ background: 'rgba(189,108,82,.12)', color: '#BD6C52' }}>让机器人今晚问问{elderCall}</button>}
             </div>
@@ -171,7 +174,7 @@ export default function AvatarScreen() {
             </button>
           </>
         )}
-        {busy && <button onClick={() => { clearTimers(); window.speechSynthesis?.cancel(); setShown(reply?.text ?? ''); setPhase('ready') }} className="press w-full h-[52px] rounded-2xl text-white font-semibold flex items-center justify-center gap-2" style={{ background: '#8B6B4A' }}><Hand size={18} fill="currentColor" />打断</button>}
+        {busy && <button onClick={() => { clearTimers(); clip.current?.pause(); setShown(reply?.text ?? ''); setPhase('ready') }} className="press w-full h-[52px] rounded-2xl text-white font-semibold flex items-center justify-center gap-2" style={{ background: '#8B6B4A' }}><Hand size={18} fill="currentColor" />打断</button>}
       </div>
     </Screen>
   )

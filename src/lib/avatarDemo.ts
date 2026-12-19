@@ -1,6 +1,7 @@
 import type { Story, Topic } from '../data/types'
+import { AVATAR_PRESET } from '../data/preset'
 
-export interface AvatarReply { text: string; source?: string; known: boolean }
+export interface AvatarReply { text: string; source?: string; known: boolean; audio?: string }
 
 const RULES: { keys: string[]; story: number }[] = [
   { keys: ['工资', '第一份工作', '上海', '工厂', '厂里', '火车'], story: 0 },
@@ -21,9 +22,9 @@ export const answerFor = (question: string, stories: Story[]): AvatarReply => {
   const order = ['我在上海的第一份工作', '和奶奶的初次相遇', '爷爷的夏日记忆', '从哪里开始', '第一次当爸爸']
   if (hit) {
     const s = stories.find(x => x.title === order[hit.story])
-    if (s) return { text: s.original, source: s.title, known: true }
+    if (s) return { text: s.original, source: s.title, known: true, audio: s.audio }
   }
-  return { text: '这个事儿啊，我还没跟家里人细讲过。你让机器人晚上问问我，我慢慢想，想好了再讲给你听。', known: false }
+  return { text: '这个事儿啊，我还没跟家里人细讲过。你让机器人晚上问问我，我慢慢想，想好了再讲给你听。', known: false, audio: AVATAR_PRESET.fallbackAudio ?? undefined }
 }
 
 export const topicOfQuestion = (q: string, all: Record<Topic, string[]>): Topic | undefined =>
