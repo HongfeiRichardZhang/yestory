@@ -162,7 +162,7 @@ const buildRaw = (id: string): Bundle => {
   if (id === 'liu') return {
     stories: liuStories.map(story), questions: [q('奶奶，您做过的衣裳里，哪一件最难忘？', '职业生涯'), q('奶奶，您小时候最爱的一块布是什么颜色？', '童年经历', '自定义')],
     members: members([['刘桂芳', '奶奶', '故事讲述者'], ['鸿飞', '你', '管理员'], ['周悦', '妹妹', '家庭成员']]),
-    consents: buildConsents(), devices: [device('FM-D4E5F6', '奶奶的记忆机器人', '刘桂芳', '卧室', 88, 0.5)], device: settings('奶奶的记忆机器人', '卧室', 0.5),
+    consents: buildConsents().map(c => c.item === '数字人' ? { ...c, granted: false, date: undefined } : c), devices: [device('FM-D4E5F6', '奶奶的记忆机器人', '刘桂芳', '卧室', 88, 0.5)], device: settings('奶奶的记忆机器人', '卧室', 0.5),
   }
   return {
     stories: chenStories.map(story), questions: [q('爷爷，您和阿良后来还见面吗？', '童年经历'), q('爷爷，您最得意的一幅画是哪一张？', '职业生涯', '自定义'), q('爷爷，您想让我给南湖画一张什么样的画？', '人生感悟')],
