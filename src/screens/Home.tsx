@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, ArrowUp, BatteryLow, ChevronsUpDown, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
+import { Check, ArrowUp, RefreshCw, BatteryLow, ChevronsUpDown, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { CartoonAvatar, Card, PlusCircle, XMark, TOPIC_TINT } from '../components/ui'
 import { notices, reviewQueue, spokenVersion, suggestions, useStore } from '../store'
@@ -16,7 +16,8 @@ export default function HomeScreen() {
   const [draft, setDraft] = useState('')
   const queue = reviewQueue(stories)
   const urgent = notices(st).find(n => n.urgent)
-  const sugg = suggestions(st)
+  const [shift, setShift] = useState(0)
+  const sugg = suggestions(st, shift)
   const empty = draft.trim() === ''
 
   const send = () => {
@@ -95,7 +96,12 @@ export default function HomeScreen() {
 
         {sugg.length > 0 && (
           <>
-            <div className="text-xs" style={{ color: 'rgba(237,232,217,.85)' }}>点一下，加入提问</div>
+            <div className="flex items-center justify-between">
+              <div className="text-xs" style={{ color: 'rgba(237,232,217,.85)' }}>点一下，加入提问</div>
+              <button onClick={() => setShift(n => n + 1)} aria-label="换一批问题" className="press h-9 px-3 -mr-2 rounded-full flex items-center gap-1.5 text-[13px] font-semibold text-cream">
+                <RefreshCw size={16} />换一批
+              </button>
+            </div>
             <div className="flex flex-col gap-2">
               {sugg.map(([topic, text]) => (
                 <button key={text} onClick={() => { addQuestion(`${elderCall}，${text}`, topic, '主题'); navigator.vibrate?.(8) }}

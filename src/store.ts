@@ -239,18 +239,20 @@ import { relativeDay } from './lib/format'
 const rel = relativeDay
 
 /** 首页推荐：已启用主题里“故事最少”的两个，每个主题取第一条没问过的 */
-export const suggestions = (st: State): [Topic, string][] => {
+export const suggestions = (st: State, shift = 0): [Topic, string][] => {
   const askedTexts = st.questions.map(q => q.text)
   const asked = new Set(TOPICS.flatMap(t => SAMPLE_QUESTIONS[t]).map(q => sampleFor(st.elderCall, q)).filter(q => askedTexts.some(a => a.includes(q))))
   const ordered = TOPICS.filter(t => st.enabledTopics.includes(t))
     .map((t, i) => ({ t, i, n: countFor(st.stories, t) })).sort((a, b) => a.n - b.n || a.i - b.i)
-  const out: [Topic, string][] = []
-  for (const { t } of ordered) {
-    const q = SAMPLE_QUESTIONS[t].map(x => sampleFor(st.elderCall, x)).find(x => !asked.has(x))
-    if (q) out.push([t, q])
-    if (out.length === 2) break
+  // 所有还没问过的题，按“聊得少的主题优先”排好；点“换一批”就往后翻两个
+  const pool: [Topic, string][] = []
+  for (let k = 0; k < 2; k++) for (const { t } of ordered) {
+    const q = SAMPLE_QUESTIONS[t].map(x => sampleFor(st.elderCall, x)).filter(x => !asked.has(x))[k]
+    if (q) pool.push([t, q])
   }
-  return out
+  if (pool.length <= 2) return pool
+  const start = (shift * 2) % pool.length
+  return [pool[start], pool[(start + 1) % pool.length]]
 }
 
 /** 把子女的问题改写成适合对老人说的口语问法（演示规则，与 iOS 一致） */
