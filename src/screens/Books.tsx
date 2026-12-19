@@ -71,8 +71,6 @@ export function BookReader({ id }: { id: string }) {
   const [page, setPage] = useState(1)
   const [leaf, setLeaf] = useState<Leaf | null>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
-  const [chrome, setChrome] = useState(false)          // 点一下中间弹出按钮和进度条，几秒不操作自动收起
-  const hideTimer = useRef<number | undefined>(undefined)
   const area = useRef<HTMLDivElement>(null)
   const busy = useRef(false)
   const raf = useRef(0)
@@ -85,7 +83,7 @@ export function BookReader({ id }: { id: string }) {
     const el = area.current
     if (!el) return
     const fit = () => {
-      const aw = el.clientWidth - 28, ah = el.clientHeight - 32
+      const aw = el.clientWidth - 28, ah = el.clientHeight - 20
       const scale = Math.min(aw / RATIO, ah)
       setBox({ w: Math.max(0, Math.floor(scale * RATIO)), h: Math.max(0, Math.floor(scale)) })
     }
@@ -93,12 +91,7 @@ export function BookReader({ id }: { id: string }) {
     const ro = new ResizeObserver(fit); ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const poke = (show = true) => {
-    window.clearTimeout(hideTimer.current)
-    setChrome(show)
-    if (show) hideTimer.current = window.setTimeout(() => setChrome(false), 3500)
-  }
-  useEffect(() => () => { cancelAnimationFrame(raf.current); window.clearTimeout(hideTimer.current) }, [])
+  useEffect(() => () => cancelAnimationFrame(raf.current), [])
   useEffect(() => {
     if (!book) return
     ;[page - 2, page - 1, page + 1, page + 2].filter(n => n >= 1 && n <= total).forEach(n => { new Image().src = pageUrl(book, n) })
@@ -162,8 +155,7 @@ export function BookReader({ id }: { id: string }) {
       settle(d.dir, p > 0.33)
     } else if (!d.dir && Math.abs(e.clientX - d.x) < 8 && Math.abs(e.clientY - d.y) < 8) {
       const r = e.currentTarget.getBoundingClientRect()
-      const x = (e.clientX - r.left) / r.width
-      if (x > 0.7) flip('next'); else if (x < 0.3) flip('prev'); else poke(!chrome)
+      flip(e.clientX - r.left > r.width / 2 ? 'next' : 'prev')
     }
   }
   const onCancel = () => { const d = drag.current; drag.current = null; if (d?.dir) settle(d.dir, false) }
@@ -176,11 +168,20 @@ export function BookReader({ id }: { id: string }) {
   const edgeX = Math.abs(angle) < 90 ? box.w * Math.cos(rad(angle)) : -1     // 翻起那张纸的自由边落在底页的哪里
   const shadowOn = leaf && edgeX >= 0 ? Math.min(1, Math.sin(rad(Math.abs(angle))) * 1.8) : 0
 
-  const hidden = { opacity: chrome ? 1 : 0, transform: chrome ? 'none' : undefined, pointerEvents: chrome ? 'auto' : 'none', transition: 'opacity .22s ease, transform .22s ease' } as const
+  const bar = (
+    <div className="shrink-0 px-5 pt-2.5 flex flex-col gap-1" style={{ background: '#FEFCF6', boxShadow: '0 -2px 6px rgba(0,0,0,.05)', paddingBottom: 'calc(max(var(--safe-bottom), 14px) + 64px + 6px)' }}>
+      <div className="flex items-center gap-3">
+        <button onClick={() => flip('prev')} disabled={page === 1} aria-label="上一页" className="press w-10 h-10 rounded-full flex items-center justify-center text-olive disabled:opacity-30" style={{ background: 'rgba(73,88,63,.1)' }}><ChevronLeft size={22} /></button>
+        <input type="range" min={1} max={total} value={page} onChange={e => jump(Number(e.target.value))} aria-label="跳转到页码" className="flex-1 accent-[#49583F]" />
+        <button onClick={() => flip('next')} disabled={page === total} aria-label="下一页" className="press w-10 h-10 rounded-full flex items-center justify-center text-olive disabled:opacity-30" style={{ background: 'rgba(73,88,63,.1)' }}><ChevronRight size={22} /></button>
+      </div>
+      <div className="text-xs text-gray text-center" aria-live="polite">第 {page} / {total} 页</div>
+    </div>
+  )
 
   return (
-    <div className="absolute inset-0 bg-bg overflow-hidden">
-      <div ref={area} className="absolute inset-0 flex items-center justify-center" style={{ paddingTop: 'max(var(--safe-top), 8px)', paddingBottom: 'max(var(--safe-bottom), 8px)', paddingRight: 12 }}>
+    <NavPage title={book.title} onBack={() => history.back()} bottomBar={bar}>
+      <div ref={area} className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{ paddingRight: 12 }}>
         {box.w > 0 && (
           <div className="relative select-none" role="group" aria-label={`《${book.title}》第 ${page} 页`}
             style={{ width: box.w, height: box.h, perspective: box.w * 6.5, touchAction: 'pan-y', cursor: 'grab' }}
@@ -200,22 +201,6 @@ export function BookReader({ id }: { id: string }) {
           </div>
         )}
       </div>
-
-      {/* 顶部：返回与书名（点一下中间才出现） */}
-      <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-center" style={{ height: 56, paddingTop: 'max(var(--safe-top), 8px)', boxSizing: 'content-box', background: 'rgba(254,252,246,.94)', backdropFilter: 'blur(14px)', ...hidden, transform: chrome ? 'none' : 'translateY(-12px)' }}>
-        <button onClick={() => history.back()} aria-label="返回" className="press absolute left-3.5 w-11 h-11 rounded-full flex items-center justify-center bg-white/80" style={{ boxShadow: '0 2px 10px rgba(0,0,0,.1)', top: 'calc(max(var(--safe-top), 8px) + 6px)' }}><ChevronLeft size={24} strokeWidth={2.4} /></button>
-        <h1 className="m-0 text-[17px] font-semibold">{book.title}</h1>
-      </div>
-
-      {/* 底部：翻页按钮与进度条 */}
-      <div className="absolute left-0 right-0 bottom-0 z-10 px-5 pt-3 flex flex-col gap-1" style={{ background: 'rgba(254,252,246,.94)', backdropFilter: 'blur(14px)', paddingBottom: 'max(var(--safe-bottom), 14px)', ...hidden, transform: chrome ? 'none' : 'translateY(12px)' }}>
-        <div className="flex items-center gap-3">
-          <button onClick={() => { flip('prev'); poke() }} disabled={page === 1} aria-label="上一页" className="press w-10 h-10 rounded-full flex items-center justify-center text-olive disabled:opacity-30" style={{ background: 'rgba(73,88,63,.1)' }}><ChevronLeft size={22} /></button>
-          <input type="range" min={1} max={total} value={page} onChange={e => { jump(Number(e.target.value)); poke() }} aria-label="跳转到页码" className="flex-1 accent-[#49583F]" />
-          <button onClick={() => { flip('next'); poke() }} disabled={page === total} aria-label="下一页" className="press w-10 h-10 rounded-full flex items-center justify-center text-olive disabled:opacity-30" style={{ background: 'rgba(73,88,63,.1)' }}><ChevronRight size={22} /></button>
-        </div>
-        <div className="text-xs text-gray text-center" aria-live="polite">第 {page} / {total} 页</div>
-      </div>
-    </div>
+    </NavPage>
   )
 }

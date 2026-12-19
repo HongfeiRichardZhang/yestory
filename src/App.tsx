@@ -22,11 +22,9 @@ const TABS: { id: Tab; label: string; icon: (a: boolean) => React.ReactNode }[] 
 function TabBar() {
   const tab = useStore(s => s.tab)
   const setTab = useStore(s => s.setTab)
-  // 阅读书籍时收起标签栏，整页都留给书
-  const reading = useStore(s => s.stacks[s.tab].some(r => r.name === 'book'))
   return (
-    <nav aria-label="主导航" aria-hidden={reading} className="absolute z-30 left-5 right-5 rounded-full flex items-center p-1.5"
-      style={{ transform: reading ? 'translateY(160%)' : 'none', opacity: reading ? 0 : 1, pointerEvents: reading ? 'none' : 'auto', transition: 'transform .3s ease, opacity .25s ease', bottom: 'max(var(--safe-bottom), 14px)', height: 64, background: 'rgba(254,252,246,.82)', backdropFilter: 'blur(22px) saturate(1.6)', WebkitBackdropFilter: 'blur(22px) saturate(1.6)', boxShadow: '0 8px 30px rgba(60,50,30,.16), inset 0 0 0 1px rgba(255,255,255,.6)' }}>
+    <nav aria-label="主导航" className="absolute z-30 left-5 right-5 rounded-full flex items-center p-1.5"
+      style={{ bottom: 'max(var(--safe-bottom), 14px)', height: 64, background: 'rgba(254,252,246,.82)', backdropFilter: 'blur(22px) saturate(1.6)', WebkitBackdropFilter: 'blur(22px) saturate(1.6)', boxShadow: '0 8px 30px rgba(60,50,30,.16), inset 0 0 0 1px rgba(255,255,255,.6)' }}>
       {TABS.map(t => {
         const active = tab === t.id
         return (
