@@ -42,43 +42,56 @@ export default function LibraryScreen() {
 
   return (
     <Screen className="flex flex-col gap-4">
-      {/* 待核对：核对属于记忆库的数据管理，放在最上面 */}
-      {queue[0] ? (
-        <button onClick={() => push({ name: 'story', id: queue[0].id })} className="press text-left">
-          <Card pad={14} fill="rgba(208,218,196,.45)" stroke={false}>
-            <div className="flex items-center gap-3.5">
-              <div className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-olive" style={{ background: 'rgba(208,218,196,.7)' }}><BadgeCheck size={22} strokeWidth={1.7} /></div>
-              <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
-                <span className="text-xs font-bold text-clay">{queue.length} 个故事等你核对</span>
-                <span className="text-base font-semibold text-ink truncate">{queue[0].title}</span>
+      <div className="pt-2"><PageHeader eyebrow={`${stories.length} 个故事 · ${confirmed} 个已核对`} title="记忆库" subtitle="把家人的故事、照片和声音好好珍藏。" /></div>
+
+      {/* 整理状态：先看有什么要核对，再看回忆录整理到哪了 */}
+      <div className="flex flex-col gap-2.5">
+        {queue[0] ? (
+          <button onClick={() => push({ name: 'story', id: queue[0].id })} className="press text-left">
+            <Card pad={14} fill="rgba(208,218,196,.45)" stroke={false}>
+              <div className="flex items-center gap-3.5">
+                <div className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-olive" style={{ background: 'rgba(208,218,196,.7)' }}><BadgeCheck size={22} strokeWidth={1.7} /></div>
+                <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
+                  <span className="text-xs font-bold text-clay">{queue.length} 个故事等你核对</span>
+                  <span className="text-base font-semibold text-ink truncate">{queue[0].title}</span>
+                </div>
+                <span className="text-[13px] font-semibold text-olive">去核对</span>
+                <ChevronRight size={14} strokeWidth={2.6} className="text-olive" />
               </div>
-              <span className="text-[13px] font-semibold text-olive">去核对</span>
-              <ChevronRight size={14} strokeWidth={2.6} className="text-olive" />
-            </div>
-          </Card>
-        </button>
-      ) : (
-        <Card><span className="flex items-center gap-2 text-[15px] font-semibold text-olive"><BadgeCheck size={18} />所有故事都核对好了</span></Card>
-      )}
-      <label className="flex items-center gap-2 h-11 px-3.5 rounded-full bg-black/[.06] text-gray">
-        <Search size={17} />
-        <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索故事、人物或地点" aria-label="搜索故事" className="flex-1 min-w-0 bg-transparent text-base text-ink" />
-      </label>
-      <PageHeader title="记忆库" subtitle="把家人的故事、照片和声音好好珍藏。" />
-      <section className="flex flex-col gap-2" aria-label="回忆录整理进度">
-        <div className="text-xs font-bold text-clay">回忆录整理进度</div>
-        <div className="text-[17px] font-medium text-ink">已完成 {done} / {TOPICS.length} 个章节 · {confirmed} 个故事</div>
-        <LinearProgress value={done} total={TOPICS.length} />
-      </section>
-      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5">
-        {chip('全部', topic === null, () => setTopic(null))}
-        {TOPICS.map(t => chip(t, topic === t, () => setTopic(t)))}
+            </Card>
+          </button>
+        ) : (
+          <Card><span className="flex items-center gap-2 text-[15px] font-semibold text-olive"><BadgeCheck size={18} />所有故事都核对好了</span></Card>
+        )}
+        <Card pad={14} fill="#F6E9D6" stroke={false}>
+          <section className="flex flex-col gap-2" aria-label="回忆录整理进度">
+            <div className="text-xs font-bold text-clay">回忆录整理进度</div>
+            <div className="text-[15px] font-medium text-ink">已完成 {done} / {TOPICS.length} 个章节 · {confirmed} 个故事</div>
+            <LinearProgress value={done} total={TOPICS.length} />
+          </section>
+        </Card>
       </div>
-      <div className="text-xs font-bold text-clay">{results.length} 个故事</div>
-      {results.length === 0 && (
-        <div className="flex flex-col items-center gap-2 py-10 text-gray"><SearchX size={40} strokeWidth={1.4} /><div className="text-lg font-semibold text-ink">无结果</div><div className="text-sm">没有找到“{query}”相关的故事。</div></div>
-      )}
-      {results.map(s => <button key={s.id} onClick={() => push({ name: 'story', id: s.id })} className="press text-left"><StoryCard story={s} /></button>)}
+
+      {/* 查找与筛选 */}
+      <div className="flex flex-col gap-3">
+        <label className="flex items-center gap-2 h-11 px-3.5 rounded-full bg-black/[.06] text-gray">
+          <Search size={17} />
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索故事、人物或地点" aria-label="搜索故事" className="flex-1 min-w-0 bg-transparent text-base text-ink" />
+        </label>
+        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5">
+          {chip('全部', topic === null, () => setTopic(null))}
+          {TOPICS.map(t => chip(t, topic === t, () => setTopic(t)))}
+        </div>
+      </div>
+
+      {/* 故事列表 */}
+      <div className="flex flex-col gap-3">
+        <div className="text-xs font-bold text-clay">{topic ?? '全部'} · {results.length} 个故事</div>
+        {results.length === 0 && (
+          <div className="flex flex-col items-center gap-2 py-10 text-gray"><SearchX size={40} strokeWidth={1.4} /><div className="text-lg font-semibold text-ink">无结果</div><div className="text-sm">没有找到“{query}”相关的故事。</div></div>
+        )}
+        {results.map(s => <button key={s.id} onClick={() => push({ name: 'story', id: s.id })} className="press text-left"><StoryCard story={s} /></button>)}
+      </div>
     </Screen>
   )
 }
