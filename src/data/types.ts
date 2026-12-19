@@ -24,6 +24,9 @@ export const SAMPLE_QUESTIONS: Record<Topic, string[]> = {
   人生感悟: ['如果能回到二十岁，您想对自己说什么？', '您觉得这辈子最重要的是什么？'],
 }
 
+/** 题里提到的“奶奶”，对奶奶本人要换成“爷爷” */
+export const sampleFor = (elderCall: string, q: string) => (elderCall === '奶奶' ? q.replace('奶奶', '爷爷') : q)
+
 /** 数字人页的预设问题：每个主题 5 个 */
 export const AVATAR_QUESTIONS: Record<Topic, string[]> = {
   童年经历: ['爷爷，您小时候住在什么样的房子里？', '爷爷，小时候最喜欢玩什么游戏？', '爷爷，老家的村子是什么样的？', '爷爷，小时候最怕的人或事是什么？', '爷爷，童年吃过最难忘的一顿饭是什么？'],

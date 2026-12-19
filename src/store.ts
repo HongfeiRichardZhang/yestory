@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { uid } from './data/mock'
 import { buildBundle, PROFILES, type Bundle } from './data/profiles'
 import {
-  SAMPLE_QUESTIONS, TOPICS,
+  SAMPLE_QUESTIONS, sampleFor, TOPICS,
   type ChatPace, type Consent, type Device, type DeviceSettings, type Member, type Question, type Story, type Topic,
 } from './data/types'
 
@@ -241,12 +241,12 @@ const rel = relativeDay
 /** 首页推荐：已启用主题里“故事最少”的两个，每个主题取第一条没问过的 */
 export const suggestions = (st: State): [Topic, string][] => {
   const askedTexts = st.questions.map(q => q.text)
-  const asked = new Set(TOPICS.flatMap(t => SAMPLE_QUESTIONS[t]).filter(q => askedTexts.some(a => a.includes(q))))
+  const asked = new Set(TOPICS.flatMap(t => SAMPLE_QUESTIONS[t]).map(q => sampleFor(st.elderCall, q)).filter(q => askedTexts.some(a => a.includes(q))))
   const ordered = TOPICS.filter(t => st.enabledTopics.includes(t))
     .map((t, i) => ({ t, i, n: countFor(st.stories, t) })).sort((a, b) => a.n - b.n || a.i - b.i)
   const out: [Topic, string][] = []
   for (const { t } of ordered) {
-    const q = SAMPLE_QUESTIONS[t].find(x => !asked.has(x))
+    const q = SAMPLE_QUESTIONS[t].map(x => sampleFor(st.elderCall, x)).find(x => !asked.has(x))
     if (q) out.push([t, q])
     if (out.length === 2) break
   }
