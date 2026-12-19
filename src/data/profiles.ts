@@ -84,7 +84,7 @@ const chenStories: Spec[] = [
   { title: '一家五口画桥', topic: '家庭与亲人', ago: 27, summary: '父子俩都画桥，一个画漏栏杆，一个不敢马虎。',
     texts: ['我和你奶奶就一个儿子，叫陈舟，没有女儿。后来你爸和李文静成了家，有了你。豆豆，你把你自己也算上，咱们一家五口，正好一只手数完。', '你爸爸小时候最爱听我编一条鱼上岸找鞋的故事。讲到第七天，我实在编不动了。他自己画了条长着四只脚的鱼，说，爸，你接着讲，鞋我给它画。', '你爸陈舟二〇〇二年大学毕业，在嘉兴一家设计院做桥梁设计。我俩都画桥，我画漏一根栏杆，补两笔就成，他可不敢这么马虎。'] },
   { title: '豆豆这小名', topic: '家庭与亲人', ago: 30, summary: '二〇〇五年五月十四日，小拳头攥得紧紧的。',
-    texts: ['你妈妈叫李文静，是社区护士。她和陈舟是朋友聚餐认识的。散席时下雨，你爸把好伞给了她，自己撑把漏的跑回家。二〇〇三年他俩结的婚。', '你叫陈沐，二〇〇五年五月十四日生的，是我唯一的孙辈。头一回抱你，小拳头攥得紧紧的，你奶奶说，手里是不是藏了颗豆呀？豆豆这小名就这么叫开了。'] },
+    texts: ['你妈妈叫李文静，是社区护士。她和陈舟是朋友聚餐认识的。散席时下雨，你爸把好伞给了她，自己撑把漏的跑回家。二〇〇三年他俩结的婚。', '你叫鸿飞，二〇〇五年五月十四日生的，是我唯一的孙辈。头一回抱你，小拳头攥得紧紧的，你奶奶说，手里是不是藏了颗豆呀？豆豆这小名就这么叫开了。'] },
   { title: '荷花风车', topic: '人生感悟', ago: 34, summary: '放学路上举着一只红风车。',
     texts: ['我退休以后常去接你放学。你嫌校门口大人太多，找不到我，我就拿张红纸折了个风车举着。你一眼瞧见了，书包颠得一跳一跳朝我跑过来。', '那只红风车淋了雨，吹不动了。你挑了我一张画着荷花的旧画纸，又做了一只。如今荷花风车的四片叶子还在，压平了放在牛皮纸信封里，上头是你写的四个字，爷爷的花。'] },
   { title: '南湖边的速写簿', topic: '旅行经历', ago: 4, summary: '桥边那张长凳，和一个咸蛋黄肉粽。', status: 'pending',
@@ -128,7 +128,7 @@ export const videoAnswerFor = (profileId: string, q: string): VideoAnswer | unde
 
 export const PROFILES: ProfileMeta[] = [
   {
-    id: 'chen', cartoon: 'grandpa', elderName: '陈海生', elderCall: '爷爷', userName: '陈沐', userRelation: '孙女', familyName: '陈家', tagline: '爱笑、爱画画的老美术教师', portrait: `${B}preset/chen-portrait.webp`,
+    id: 'chen', cartoon: 'grandpa', elderName: '陈海生', elderCall: '爷爷', userName: '鸿飞', userRelation: '孙女', familyName: '陈家', tagline: '爱笑、爱画画的老美术教师', portrait: `${B}preset/chen-portrait.webp`,
     avatarQuestions: {
       童年经历: ['爷爷，你小时候为什么那么盼着下雨呀？'],
       家庭与亲人: ['爷爷，你儿子小时候，最爱听你讲什么故事？', '爷爷，以前你来接我放学，为什么总举着一只红风车？'],
@@ -140,7 +140,7 @@ export const PROFILES: ProfileMeta[] = [
     },
   },
   {
-    id: 'liu', cartoon: 'grandma', elderName: '刘桂芳', elderCall: '奶奶', userName: '周明', userRelation: '孙子', familyName: '周家', tagline: '话不多、手很巧的裁缝奶奶', portrait: `${B}preset/liu-portrait.webp`,
+    id: 'liu', cartoon: 'grandma', elderName: '刘桂芳', elderCall: '奶奶', userName: '鸿飞', userRelation: '孙子', familyName: '周家', tagline: '话不多、手很巧的裁缝奶奶', portrait: `${B}preset/liu-portrait.webp`,
     avatarQuestions: {
       童年经历: ['奶奶，您小时候家里有缝纫机吗？', '奶奶，您小时候最爱玩什么？'],
       教育经历: ['奶奶，您的裁剪手艺是跟谁学的？'],
@@ -161,12 +161,12 @@ export const buildBundle = (id: string): Bundle => withVoice(id, buildRaw(id))
 const buildRaw = (id: string): Bundle => {
   if (id === 'liu') return {
     stories: liuStories.map(story), questions: [q('奶奶，您做过的衣裳里，哪一件最难忘？', '职业生涯'), q('奶奶，您小时候最爱的一块布是什么颜色？', '童年经历', '自定义')],
-    members: members([['刘桂芳', '奶奶', '故事讲述者'], ['周明', '你', '管理员'], ['周悦', '妹妹', '家庭成员']]),
+    members: members([['刘桂芳', '奶奶', '故事讲述者'], ['鸿飞', '你', '管理员'], ['周悦', '妹妹', '家庭成员']]),
     consents: buildConsents(), devices: [device('FM-D4E5F6', '奶奶的记忆机器人', '刘桂芳', '卧室', 88, 0.5)], device: settings('奶奶的记忆机器人', '卧室', 0.5),
   }
   return {
     stories: chenStories.map(story), questions: [q('爷爷，您和阿良后来还见面吗？', '童年经历'), q('爷爷，您最得意的一幅画是哪一张？', '职业生涯', '自定义'), q('爷爷，您想让我给南湖画一张什么样的画？', '人生感悟')],
-    members: members([['陈海生', '爷爷', '故事讲述者'], ['林秋月', '奶奶', '家庭成员'], ['陈沐', '你', '管理员'], ['陈舟', '爸爸', '家庭成员'], ['李文静', '妈妈', '家庭成员']]),
+    members: members([['陈海生', '爷爷', '故事讲述者'], ['林秋月', '奶奶', '家庭成员'], ['鸿飞', '你', '管理员'], ['陈舟', '爸爸', '家庭成员'], ['李文静', '妈妈', '家庭成员']]),
     consents: buildConsents(), devices: [device('FM-K2L3M4', '爷爷的记忆机器人', '陈海生', '书房', 54, 0.7)], device: settings('爷爷的记忆机器人', '书房', 0.7),
   }
 }
