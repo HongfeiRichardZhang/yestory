@@ -5,6 +5,9 @@ interface PlayerState {
   currentId: string | null
   playing: boolean
   progress: number
+  /** 原声正在加载，还不能播放 */
+  loading: boolean
+  failed: boolean
   toggle: (story: Story, onDuration?: (id: string, seconds: number) => void) => void
   seek: (story: Story, fraction: number, onDuration?: (id: string, seconds: number) => void) => void
   stop: () => void
@@ -29,7 +32,10 @@ export const usePlayer = create<PlayerState>((set, get) => {
     a.onended = () => set({ playing: false, progress: 0, currentId: null })
     a.onpause = () => { if (!a.ended) set({ playing: false }) }
     a.onplay = () => set({ playing: true })
-    a.onerror = () => set({ playing: false })
+    a.onwaiting = () => set({ loading: true })
+    a.onplaying = () => set({ loading: false, failed: false, playing: true })
+    a.oncanplay = () => set({ loading: false })
+    a.onerror = () => set({ playing: false, loading: false, failed: true })
   }
 
   const speak = (story: Story, from: number) => {
@@ -46,7 +52,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
 
   const start = (story: Story, from: number, onDuration?: (id: string, s: number) => void) => {
     get().stop()
-    set({ currentId: story.id, progress: from, playing: true })
+    set({ currentId: story.id, progress: from, playing: true, loading: !!story.audio, failed: false })
     if (story.audio) {
       const a = ensureAudio()
       bind(a, story, onDuration)
@@ -57,7 +63,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
   }
 
   return {
-    currentId: null, playing: false, progress: 0,
+    currentId: null, playing: false, progress: 0, loading: false, failed: false,
     toggle: (story, onDuration) => {
       const { currentId, playing } = get()
       if (currentId === story.id) {
@@ -83,7 +89,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
       if (audio) { audio.pause(); audio.onended = null; audio.onpause = null }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel()
       pendingSeek = null
-      set({ currentId: null, playing: false, progress: 0 })
+      set({ currentId: null, playing: false, progress: 0, loading: false, failed: false })
     },
   }
 })
