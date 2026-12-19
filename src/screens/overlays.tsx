@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, Share } from 'lucide-react'
-import { Card, FormRow, FormSection, PlusCircle, PrimaryButton, SectionTitle, Sheet, Spinner, Switch, TOPIC_TINT } from '../components/ui'
+import { Card, FormRow, FormSection, PlusCircle, PrimaryButton, SectionTitle, Sheet, Spinner, Switch, TOPIC_TINT, XMark } from '../components/ui'
 import { PlayerCard } from '../components/Player'
 import { MemoirCover } from './Memoir'
 import { PROFILES } from '../data/profiles'
@@ -30,7 +30,7 @@ export function Overlays() {
 // ---------------------------------------------------------------- 给爷爷出个题
 function AskSheet({ onClose }: { onClose: () => void }) {
   const st = useStore()
-  const { elderCall, addQuestion, showToast, stories } = st
+  const { elderCall, addQuestion, removeQuestion, questions, showToast, stories } = st
   const [selected, setSelected] = useState<Topic | null>(null)
   const [custom, setCustom] = useState('')
   const empty = custom.trim() === ''
@@ -47,6 +47,20 @@ function AskSheet({ onClose }: { onClose: () => void }) {
               <PrimaryButton fill="#BD6C52" disabled={empty} onClick={() => { addQuestion(spokenVersion(elderCall, custom), selected ?? undefined, '自定义'); setCustom(''); showToast('已加入队列') }}>加入提问队列</PrimaryButton>
             </div>
           </Card>
+          <section className="flex flex-col gap-2.5" aria-label="提问队列">
+            <SectionTitle title={`提问队列 · ${questions.length} 个`} />
+            {questions.length === 0
+              ? <Card pad={12} radius={12}><span className="text-sm text-gray">队列是空的，从下面挑一个问题吧。</span></Card>
+              : <Card pad={12} radius={12}>
+                {questions.map((q, i) => (
+                  <div key={q.id} className="anim-row flex items-start gap-2.5 py-2" style={{ borderBottom: i < questions.length - 1 ? '1px solid rgba(60,60,67,.14)' : 'none' }}>
+                    <span className="shrink-0 w-[22px] h-[22px] rounded-full bg-olive text-white text-xs font-bold tabular-nums flex items-center justify-center">{i + 1}</span>
+                    <span className="flex-1 text-sm text-ink leading-[1.45]">{q.text}</span>
+                    <button onClick={() => removeQuestion(q.id)} aria-label="删除这个问题" className="shrink-0 w-7 h-7 flex items-center justify-center text-gray"><XMark /></button>
+                  </div>
+                ))}
+              </Card>}
+          </section>
           <section className="flex flex-col gap-3">
             <SectionTitle title="选一个人生主题" />
             <div className="grid grid-cols-2 gap-3">
@@ -65,10 +79,11 @@ function AskSheet({ onClose }: { onClose: () => void }) {
           {selected && (
             <section className="flex flex-col gap-2.5 anim-row">
               <div className="text-[15px] font-medium text-ink">「{selected}」可以这样问</div>
-              {SAMPLE_QUESTIONS[selected].map(q => (
+              {SAMPLE_QUESTIONS[selected].filter(q => !questions.some(x => x.text.includes(q))).map(q => (
                 <Card key={q} pad={12} radius={12}><div className="flex items-center justify-between gap-2"><span className="text-sm text-ink">{q}</span>
                   <button aria-label="加入队列" onClick={() => { addQuestion(`${elderCall}，${q}`, selected, '主题'); showToast('已加入队列') }}><PlusCircle size={24} /></button></div></Card>
               ))}
+              {SAMPLE_QUESTIONS[selected].every(q => questions.some(x => x.text.includes(q))) && <p className="m-0 text-sm text-gray">这个主题的问题都已加入队列。</p>}
             </section>
           )}
         </div>
