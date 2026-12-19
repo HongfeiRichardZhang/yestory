@@ -3,6 +3,7 @@ import { BadgeCheck, BatteryMedium, ChevronRight, Clock, Hand, MessageSquareText
 import { Card, FormRow, FormSection, NavPage, PrimaryButton, SecondaryButton, SectionTitle, Segmented, StatusPill, Switch, TimeField, XMark, Spinner } from '../components/ui'
 import { PlayerCard } from '../components/Player'
 import { BookReader } from './Books'
+import { GraphPage } from './Graph'
 import { ActionMenu, Dialog } from '../components/Dialog'
 import { useLongPress } from '../lib/useLongPress'
 import { isOpenDoubt, useStore, type Route } from '../store'
@@ -21,6 +22,7 @@ export function RouteView({ route }: { route: Route }) {
     case 'deviceSettings': return <DeviceSettingsPage />
     case 'queue': return <QueuePage />
     case 'book': return <BookReader id={route.id} />
+    case 'graph': return <GraphPage />
   }
 }
 

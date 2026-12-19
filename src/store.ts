@@ -17,6 +17,7 @@ export type Route =
   | { name: 'deviceSettings' }
   | { name: 'queue' }
   | { name: 'book'; id: string }
+  | { name: 'graph' }
 
 export type Overlay =
   | { kind: 'ask' }
