@@ -84,9 +84,9 @@ export const useStore = create<State>((set, get) => {
     set(s => ({ stories: s.stories.map(x => x.id === id ? f(x) : x) }))
 
   return {
-    profileId: 'zhou', saved: {},
+    profileId: 'chen', saved: {},
     userName: PROFILES[0].userName, elderName: PROFILES[0].elderName, elderCall: PROFILES[0].elderCall, familyName: PROFILES[0].familyName,
-    ...buildBundle('zhou'),
+    ...buildBundle('chen'),
     enabledTopics: [...TOPICS], pace: '适中', busyDevices: [],
     tab: 'home',
     stacks: { home: [], library: [], avatar: [], memoir: [], family: [] },

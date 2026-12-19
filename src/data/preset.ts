@@ -10,7 +10,7 @@ export interface PresetAnswer { text: string; source?: string; audio?: string }
  */
 export const AVATAR_PRESET = {
   label: '预设演示版 · 3D 形象占位',
-  portrait: `${B}preset/avatar-portrait.webp`,
+  portrait: `${B}preset/chen-portrait.webp`,
   idleVideo: null as string | null,
   answers: {} as Record<string, PresetAnswer>,
   /** 「这个事儿啊，我还没跟家里人细讲过…」这句兜底回答的录音，需与老人原声同一音色（dates-preset），放在 public/preset/ */
