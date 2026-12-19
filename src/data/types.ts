@@ -58,7 +58,7 @@ export interface Story {
   audio?: string
 }
 
-export interface Question { id: string; text: string; topic?: Topic; source: '主题' | '自定义' | '核对追问' }
+export interface Question { id: string; text: string; topic?: Topic; source: '主题' | '自定义' | '核对追问' | 'AI建议' }
 
 export type MemberRole = '管理员' | '家庭成员' | '故事讲述者'
 export interface Member { id: string; name: string; relation: string; role: MemberRole }

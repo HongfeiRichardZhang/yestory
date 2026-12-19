@@ -1,0 +1,10 @@
+{
+  "name": "yestory-ai",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://hongfeirichardzhang.github.io,http://localhost:5173",
+    "MODEL": "deepseek-chat"
+  }
+}

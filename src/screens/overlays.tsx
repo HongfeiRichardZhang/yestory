@@ -8,6 +8,7 @@ import { Avatar } from '../components/ui'
 import { chapters, countFor, polished, spokenVersion, useStore } from '../store'
 import { SAMPLE_QUESTIONS, sampleFor, TOPICS, TOPIC_SUBTITLE, topicNumber, type Topic } from '../data/types'
 import { usePlayer } from '../lib/player'
+import { suggestQuestions, type AiQuestion } from '../lib/ai'
 import { cn } from '../lib/format'
 
 export function Overlays() {
@@ -33,6 +34,16 @@ function AskSheet({ onClose }: { onClose: () => void }) {
   const { elderCall, addQuestion, removeQuestion, questions, showToast, stories } = st
   const [selected, setSelected] = useState<Topic | null>(null)
   const [custom, setCustom] = useState('')
+  const [ai, setAi] = useState<{ phase: 'idle' | 'loading' | 'done' | 'error'; items: AiQuestion[]; msg?: string }>({ phase: 'idle', items: [] })
+  const askAi = async () => {
+    setAi({ phase: 'loading', items: [] })
+    const r = await suggestQuestions({
+      elderName: st.elderName, elderCall, topic: selected ?? undefined,
+      stories: stories.map(s => ({ title: s.title, topic: s.topic, summary: s.summary })), existing: questions.map(q => q.text),
+    })
+    if (r.ok) setAi({ phase: 'done', items: r.questions })
+    else setAi({ phase: 'error', items: [], msg: r.error === 'busy' ? '问得有点频繁，请过一分钟再试。' : r.error === 'offline' ? '网络好像不通，请检查网络后再试。' : 'AI 暂时没有回应，请稍后再试。你也可以先从上面的主题里挑题。' })
+  }
   const empty = custom.trim() === ''
   return (
     <Sheet title={`给${elderCall}出个题`} tall onClose={onClose} left={<span />}
@@ -72,6 +83,30 @@ function AskSheet({ onClose }: { onClose: () => void }) {
               {SAMPLE_QUESTIONS[selected].map(q => sampleFor(elderCall, q)).every(q => questions.some(x => x.text.includes(q))) && <p className="m-0 text-sm text-gray">这个主题的问题都已加入队列。</p>}
             </section>
           )}
+          <section className="flex flex-col gap-2.5" aria-label="AI 建议的问题">
+            <Card>
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-center gap-2"><span className="text-[17px] font-semibold text-ink">让 AI 帮我想想</span><span className="text-xs font-bold text-clay bg-clay/10 rounded-full px-2 py-0.5">AI 建议</span></div>
+                <div className="text-[13px] text-gray leading-relaxed">AI 辅助信息，人类最终选择。它会读{elderCall}讲过的故事，提几个值得追问的问题；{selected ? `这次围绕「${selected}」。` : '想限定主题，可以先在上面选一个。'}问不问，由你来定。</div>
+                <PrimaryButton fill="#49583F" disabled={ai.phase === 'loading'} onClick={askAi}>{ai.phase === 'loading' ? 'AI 正在读故事、想问题…' : ai.phase === 'done' ? '换一批' : 'AI 帮我想几个问题'}</PrimaryButton>
+                {ai.phase === 'loading' && <div className="flex items-center gap-2 text-sm text-gray" role="status"><Spinner size={16} />一般需要 5 到 15 秒</div>}
+                {ai.phase === 'error' && <p className="m-0 text-sm text-clay" role="alert">{ai.msg}</p>}
+                {ai.phase === 'done' && ai.items.length === 0 && <p className="m-0 text-sm text-gray">这次没想出新问题，换一批试试。</p>}
+              </div>
+            </Card>
+            {ai.items.filter(q => !questions.some(x => x.text.includes(q.text))).map(q => (
+              <Card key={q.text} pad={12} radius={12}>
+                <div className="flex items-start gap-2.5">
+                  <div className="flex-1 min-w-0 flex flex-col gap-1">
+                    <span className="text-[15px] text-ink leading-snug">{q.text}</span>
+                    <span className="text-xs text-gray leading-snug">{q.topic} · {q.reason}</span>
+                  </div>
+                  <button onClick={() => setAi(a => ({ ...a, items: a.items.filter(x => x.text !== q.text) }))} aria-label="不要这个问题" className="shrink-0 w-9 h-9 flex items-center justify-center text-gray"><XMark /></button>
+                  <button aria-label="加入队列" onClick={() => { addQuestion(`${elderCall}，${q.text}`, q.topic, 'AI建议'); showToast('已加入队列') }} className="shrink-0"><PlusCircle size={28} /></button>
+                </div>
+              </Card>
+            ))}
+          </section>
           <section className="flex flex-col gap-2.5" aria-label="提问队列">
             <SectionTitle title={`提问队列 · ${questions.length} 个`} />
             {questions.length === 0
