@@ -42,31 +42,30 @@ export default function HomeScreen() {
         )
       })()}
 
-      {/* 问问爷爷 */}
-      <section className="rounded-[22px] bg-olive p-[18px] flex flex-col gap-3.5" aria-label={`问问${elderCall}`}>
-        <div className="flex flex-col gap-1">
-          <h2 className="m-0 text-[26px] font-bold text-white">问问{elderCall}</h2>
+      {/* 格子一：提问队列（机器人今晚要问的问题） */}
+      <section className="rounded-[22px] bg-olive p-[18px] flex flex-col gap-3" aria-label="今晚的提问">
+        <div className="flex items-center justify-between">
+          <h2 className="m-0 text-[22px] font-bold text-white">今晚 {shortTime(device.askTime)} 的提问</h2>
+          {questions.length > 0 && <span className="text-xs" style={{ color: 'rgba(237,232,217,.85)' }}>共 {questions.length} 个</span>}
         </div>
+        {questions.length === 0 ? (
+          <p className="m-0 rounded-[14px] bg-card p-3.5 text-sm text-ink">还没有要问的问题。在下面挑一个，或者自己写一个。</p>
+        ) : (
+          <ol className="m-0 list-none rounded-[14px] bg-card px-3.5 py-1">
+            {questions.map((q, i) => (
+              <li key={q.id} className="anim-row flex items-start gap-3 py-2.5" style={{ borderBottom: i < questions.length - 1 ? '1px solid rgba(60,60,67,.14)' : 'none' }}>
+                <span className="shrink-0 w-[22px] h-[22px] rounded-full bg-olive text-white text-xs font-bold tabular-nums flex items-center justify-center">{i + 1}</span>
+                <span className="flex-1 text-[15px] text-ink leading-[1.45]">{q.text}</span>
+                <button onClick={() => removeQuestion(q.id)} aria-label="删除这个问题" className="shrink-0 w-[30px] h-[30px] flex items-center justify-center text-gray"><XMark /></button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
-        <div className="flex flex-col gap-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-bold text-cream">今晚 {shortTime(device.askTime)} 的提问</span>
-            {questions.length > 0 && <span className="text-xs" style={{ color: 'rgba(237,232,217,.85)' }}>共 {questions.length} 个</span>}
-          </div>
-          {questions.length === 0 ? (
-            <p className="m-0 rounded-[14px] bg-card p-3.5 text-sm text-ink">还没有要问的问题。点下面的推荐，或者自己写一个。</p>
-          ) : (
-            <ol className="m-0 list-none rounded-[14px] bg-card px-3.5 py-1">
-              {questions.map((q, i) => (
-                <li key={q.id} className="anim-row flex items-start gap-3 py-2.5" style={{ borderBottom: i < questions.length - 1 ? '1px solid rgba(60,60,67,.14)' : 'none' }}>
-                  <span className="shrink-0 w-[22px] h-[22px] rounded-full bg-olive text-white text-xs font-bold tabular-nums flex items-center justify-center">{i + 1}</span>
-                  <span className="flex-1 text-[15px] text-ink leading-[1.45]">{q.text}</span>
-                  <button onClick={() => removeQuestion(q.id)} aria-label="删除这个问题" className="shrink-0 w-[30px] h-[30px] flex items-center justify-center text-gray"><XMark /></button>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+      {/* 格子二：提问（挑推荐题或自己写，加入上面的队列） */}
+      <section className="rounded-[22px] bg-olive p-[18px] flex flex-col gap-3.5" aria-label={`问问${elderCall}`}>
+        <h2 className="m-0 text-[26px] font-bold text-white">问问{elderCall}</h2>
 
         {sugg.length > 0 && (
           <>
