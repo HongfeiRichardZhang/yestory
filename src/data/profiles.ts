@@ -1,5 +1,6 @@
 import type { Consent, Device, DeviceSettings, Member, Question, Segment, Story, StoryStatus, Topic } from './types'
 import { buildConsents, uid } from './mock'
+import VOICE_SECONDS from './voiceDurations.json'
 
 const B = import.meta.env.BASE_URL
 const DAY = 86_400_000
@@ -155,7 +156,7 @@ export const PROFILES: ProfileMeta[] = [
 
 /** 每位老人一个音色（爷爷 / 奶奶 / 另一位爷爷），音频事先合成放在 public/voice/<档案>/ */
 const withVoice = (id: string, b: Bundle): Bundle => ({
-  ...b, stories: b.stories.map((s, i) => ({ ...s, audio: `${B}voice/${id}/${i + 1}.m4a` })),
+  ...b, stories: b.stories.map((s, i) => ({ ...s, audio: `${B}voice/${id}/${i + 1}.m4a`, duration: (VOICE_SECONDS as Record<string, number[]>)[id]?.[i] ?? s.duration })),
 })
 export const buildBundle = (id: string): Bundle => withVoice(id, buildRaw(id))
 const buildRaw = (id: string): Bundle => {

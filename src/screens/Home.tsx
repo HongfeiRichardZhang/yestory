@@ -98,7 +98,7 @@ export default function HomeScreen() {
             <div className="text-xs" style={{ color: 'rgba(237,232,217,.85)' }}>点一下，加入提问</div>
             <div className="flex flex-col gap-2">
               {sugg.map(([topic, text]) => (
-                <button key={text} onClick={() => { addQuestion(text, topic, '主题'); navigator.vibrate?.(8) }}
+                <button key={text} onClick={() => { addQuestion(`${elderCall}，${text}`, topic, '主题'); navigator.vibrate?.(8) }}
                   className="press flex items-center gap-2 rounded-xl bg-card p-2.5 min-h-[46px] text-left" style={{ border: '1px solid #E2DCCE' }}>
                   <span className="shrink-0 text-xs font-bold text-olive px-2 py-[3px] rounded-full" style={{ background: TOPIC_TINT[topic] }}>{topic}</span>
                   <span className="flex-1 text-[13px] text-ink">{text}</span>

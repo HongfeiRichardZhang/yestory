@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Hand, Phone, AudioLines } from 'lucide-react'
+import { ArrowUpRight, Hand, Phone, Play, AudioLines } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Spinner } from '../components/ui'
 import { useStore } from '../store'
 import { TOPICS, type Topic } from '../data/types'
-import { PROFILES, videoAnswerFor } from '../data/profiles'
+import { PROFILES, VIDEO_ANSWERS, videoAnswerFor } from '../data/profiles'
 
 const GREEN = '#175947'
 
@@ -46,17 +46,20 @@ function ChenAvatar() {
   const [text, setText] = useState('')
   const [shown, setShown] = useState('')
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const vref = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(false)   // 视频真的开始播了
+  const [blocked, setBlocked] = useState(false)   // 浏览器拦了自动播放，需要点一下
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = [] }
   useEffect(() => () => clearTimers(), [])
 
-  const connect = () => { setPhase('connecting'); timers.current.push(setTimeout(() => setPhase('ready'), 900)) }
+  const connect = () => { Object.values(VIDEO_ANSWERS.chen).forEach(a => { void fetch(a.video).catch(() => {}) }); setPhase('connecting'); timers.current.push(setTimeout(() => setPhase('ready'), 900)) }
   const disconnect = () => { clearTimers(); setPhase('offline'); setVideo(null); setText(''); setShown(''); setAsked('') }
   const stop = () => { clearTimers(); setShown(text); setVideo(null); setPhase('ready') }
 
   const ask = (q: string) => {
     const a = videoAnswerFor('chen', q)
     if (!a) return
-    clearTimers(); setAsked(q); setVideo(null); setText(''); setShown(''); setPhase('thinking')
+    clearTimers(); setPlaying(false); setBlocked(false); setAsked(q); setVideo(null); setText(''); setShown(''); setPhase('thinking')
     timers.current.push(setTimeout(() => {
       setVideo(a.video); setText(a.text); setPhase('speaking')
       const chars = Array.from(a.text); const step = Math.max(55, (a.duration * 1000 * 0.92) / Math.ceil(chars.length / 2))
@@ -76,9 +79,18 @@ function ChenAvatar() {
 
       <div className="relative overflow-hidden" style={{ aspectRatio: '0.96', borderRadius: 24, background: 'linear-gradient(135deg, rgba(23,89,71,.8), #175947)' }}>
         {phase === 'speaking' && video
-          ? <video key={video} src={video} autoPlay playsInline onEnded={() => { setShown(text); setPhase('ready') }} onClick={e => { if (e.currentTarget.paused) void e.currentTarget.play() }}
+          ? <video key={video} ref={vref} src={video} autoPlay playsInline preload="auto"
+              onLoadedData={e => { void e.currentTarget.play().catch(() => setBlocked(true)) }}
+              onPlaying={() => { setPlaying(true); setBlocked(false) }}
+              onEnded={() => { setShown(text); setPhase('ready') }}
+              onError={() => { setShown(text); setPhase('ready') }}
               className="absolute inset-0 w-full h-full object-cover" />
           : <img src={meta.portrait} alt="数字人形象" className={`absolute inset-0 w-full h-full object-cover ${connected ? 'avatar-idle' : ''}`} style={{ objectPosition: 'center 22%' }} />}
+        {phase === 'speaking' && video && !playing && (
+          blocked
+            ? <button onClick={() => { void vref.current?.play() }} className="absolute inset-0 z-10 flex items-center justify-center bg-black/25 text-white text-lg font-semibold gap-2"><Play size={26} fill="currentColor" />点击播放</button>
+            : <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/25 text-white pointer-events-none" role="status"><Spinner size={26} /><span className="text-sm font-medium">视频加载中…</span></div>
+        )}
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to bottom, transparent 50%, rgba(0,0,0,.66))' }} />
         <div className="absolute inset-0 p-[17px] flex flex-col text-white pointer-events-none">
           <div className="flex"><span className="text-xs font-medium px-2.5 py-1.5 rounded-full" style={{ background: 'rgba(0,0,0,.42)' }}>AI 合成形象</span></div>
