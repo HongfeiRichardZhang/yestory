@@ -253,7 +253,7 @@ function ProfileSheet({ onClose }: { onClose: () => void }) {
           {PROFILES.map(p => {
             const on = p.id === profileId
             return (
-              <button key={p.id} onClick={() => { if (on) { close(); return } close(); setTimeout(() => switchProfile(p.id), 260) }} aria-pressed={on}
+              <button key={p.id} onClick={() => { if (!on) switchProfile(p.id); close() }} aria-pressed={on}
                 className="press flex items-center gap-3.5 p-3.5 rounded-[20px] text-left" style={{ background: on ? '#E4EBDA' : '#FEFCF6', border: `1.5px solid ${on ? '#637857' : '#E2DCCE'}` }}>
                 <Avatar text={p.elderName.slice(-1)} size={52} fill={on ? '#fff' : '#D0DAC4'} />
                 <div className="flex-1 min-w-0 flex flex-col gap-0.5">

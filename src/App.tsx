@@ -57,7 +57,7 @@ function TabStack({ tab, children }: { tab: Tab; children: React.ReactNode }) {
   }, [stack])
   return (
     <div className="absolute inset-0" style={{ display: active ? 'block' : 'none' }}>
-      <div className="absolute inset-0">{children}</div>
+      <div className="absolute inset-0 anim-fade">{children}</div>
       {stack.map((r, i) => (
         <div key={i} className="absolute inset-0 anim-push" style={{ zIndex: 10 + i, boxShadow: '-6px 0 24px rgba(0,0,0,.08)' }}>
           <RouteView route={r} />

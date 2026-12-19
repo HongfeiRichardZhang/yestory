@@ -115,7 +115,7 @@ export const useStore = create<State>((set, get) => {
       set({
         saved: { ...s.saved, [s.profileId]: cur }, profileId: id, ...next,
         userName: meta.userName, elderName: meta.elderName, elderCall: meta.elderCall, familyName: meta.familyName,
-        enabledTopics: [...TOPICS], pace: '适中', elderPhoto: null, overlay: null, tab: 'home',
+        enabledTopics: [...TOPICS], pace: '适中', elderPhoto: null, tab: 'home',
         stacks: { home: [], library: [], avatar: [], memoir: [], family: [] },
       })
       get().showToast(`已切换到${meta.elderName}${meta.elderCall === '爷爷' ? '爷爷' : '奶奶'}的档案`)
