@@ -30,7 +30,7 @@ export const answerFor = (question: string, stories: Story[], call = '爷爷'): 
   // 其余档案：按问题里的词，在故事里找重合最多的一篇
   const best = bestStory(q.replaceAll(call, ''), stories)
   if (best) return { text: best.original, source: best.title, known: true, audio: best.audio }
-  return { text: '这个事儿啊，我还没跟家里人细讲过。你让机器人晚上问问我，我慢慢想，想好了再讲给你听。', known: false, audio: AVATAR_PRESET.fallbackAudio ?? undefined }
+  return { text: '这个事儿啊，我还没跟家里人细讲过。你让机器人晚上问问我，我慢慢想，想好了再讲给你听。', known: false, audio: AVATAR_PRESET.fallbackAudio ?? stories[0]?.audio?.replace(/[^/]+$/, 'fallback.m4a') }
 }
 
 export const topicOfQuestion = (q: string, all: Record<Topic, string[]>): Topic | undefined =>

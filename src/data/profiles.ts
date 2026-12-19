@@ -158,7 +158,12 @@ export const PROFILES: ProfileMeta[] = [
   },
 ]
 
-export const buildBundle = (id: string): Bundle => {
+/** 每位老人一个音色（爷爷 / 奶奶 / 另一位爷爷），音频事先合成放在 public/voice/<档案>/ */
+const withVoice = (id: string, b: Bundle): Bundle => ({
+  ...b, stories: b.stories.map((s, i) => ({ ...s, audio: `${B}voice/${id}/${i + 1}.m4a` })),
+})
+export const buildBundle = (id: string): Bundle => withVoice(id, buildRaw(id))
+const buildRaw = (id: string): Bundle => {
   if (id === 'liu') return {
     stories: liuStories.map(story), questions: [q('奶奶，您做过的衣裳里，哪一件最难忘？', '职业生涯'), q('奶奶，您小时候最爱的一块布是什么颜色？', '童年经历', '自定义')],
     members: members([['刘桂芳', '奶奶', '故事讲述者'], ['周守义', '爷爷', '家庭成员'], ['周明', '你', '管理员'], ['周悦', '妹妹', '家庭成员']]),
