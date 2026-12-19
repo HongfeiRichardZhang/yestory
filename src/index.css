@@ -88,3 +88,10 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 
 @media (prefers-reduced-motion: reduce) {
   .anim-push, .anim-pop, .anim-sheet, .anim-sheet-out, .anim-row, .anim-toast { animation-duration: .01s; }
 }
+
+/* 数字人占位形象：待机轻微呼吸，说话时略微起伏 */
+@keyframes avatar-breathe { 0%,100% { transform: scale(1.02) translateY(0); } 50% { transform: scale(1.045) translateY(-4px); } }
+@keyframes avatar-talk { 0%,100% { transform: scale(1.03); } 25% { transform: scale(1.05) translateY(-2px); } 60% { transform: scale(1.035); } }
+.avatar-idle { animation: avatar-breathe 5s ease-in-out infinite; transform-origin: 50% 70%; }
+.avatar-speak { animation: avatar-talk 0.9s ease-in-out infinite; transform-origin: 50% 70%; }
+@media (prefers-reduced-motion: reduce) { .avatar-idle, .avatar-speak { animation: none; } }

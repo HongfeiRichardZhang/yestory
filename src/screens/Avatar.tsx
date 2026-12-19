@@ -5,6 +5,7 @@ import { Spinner } from '../components/ui'
 import { useStore } from '../store'
 import { AVATAR_QUESTIONS, TOPICS, type Topic } from '../data/types'
 import { answerFor, type AvatarReply } from '../lib/avatarDemo'
+import { AVATAR_PRESET } from '../data/preset'
 
 const GREEN = '#175947'
 
@@ -22,9 +23,10 @@ export default function AvatarScreen() {
   const [shown, setShown] = useState('')
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const rec = useRef<SR | null>(null)
+  const clip = useRef<HTMLAudioElement | null>(null)
 
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = [] }
-  const stopAll = () => { clearTimers(); rec.current?.abort(); window.speechSynthesis?.cancel() }
+  const stopAll = () => { clearTimers(); rec.current?.abort(); window.speechSynthesis?.cancel(); clip.current?.pause() }
   useEffect(() => () => stopAll(), [])
 
   const connect = () => { setPhase('connecting'); timers.current.push(setTimeout(() => setPhase('ready'), 900)) }
@@ -40,10 +42,12 @@ export default function AvatarScreen() {
   const ask = (q: string) => {
     const text = q.trim()
     if (!text || text.length > 300) return
-    clearTimers(); window.speechSynthesis?.cancel()
+    clearTimers(); window.speechSynthesis?.cancel(); clip.current?.pause()
     setAsked(text); setReply(null); setShown(''); setPhase('thinking')
     timers.current.push(setTimeout(() => {
-      const r = answerFor(text, stories)
+      const preset = AVATAR_PRESET.answers[text]
+      const r: AvatarReply = preset ? { text: preset.text, source: preset.source, known: true } : answerFor(text, stories)
+      if (preset?.audio) { clip.current?.pause(); clip.current = new Audio(preset.audio); clip.current.play().catch(() => {}) }
       setReply(r); setPhase('speaking')
       let i = 0
       const chars = Array.from(r.text)
@@ -87,13 +91,17 @@ export default function AvatarScreen() {
 
       {/* 形象 */}
       <div className="relative overflow-hidden" style={{ aspectRatio: '0.96', borderRadius: 24, background: 'linear-gradient(135deg, rgba(23,89,71,.8), #175947)' }}>
-        <img src={elderPhoto ?? `${import.meta.env.BASE_URL}avatar-demo.png`} alt={elderPhoto ? '老人的照片' : '数字人演示形象'} className="absolute inset-0 w-full h-full" style={{ objectFit: elderPhoto ? 'cover' : 'contain', padding: elderPhoto ? 0 : '8% 12% 22%' }} />
+        {!elderPhoto && AVATAR_PRESET.idleVideo
+          ? <video src={AVATAR_PRESET.idleVideo} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />
+          : <img src={elderPhoto ?? AVATAR_PRESET.portrait} alt={elderPhoto ? '老人的照片' : '数字人预设形象（占位）'}
+              className={`absolute inset-0 w-full h-full object-cover ${!elderPhoto && connected ? (phase === 'speaking' ? 'avatar-speak' : 'avatar-idle') : ''}`} style={{ objectPosition: 'center 22%' }} />}
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 50%, rgba(0,0,0,.66))' }} />
         <div className="absolute inset-0 p-[17px] flex flex-col text-white">
-          <div className="flex"><span className="text-xs font-medium px-2.5 py-1.5 rounded-full" style={{ background: 'rgba(0,0,0,.42)' }}>AI 合成 · 演示形象</span></div>
+          <div className="flex"><span className="text-xs font-medium px-2.5 py-1.5 rounded-full" style={{ background: 'rgba(0,0,0,.42)' }}>AI 合成 · 预设演示版</span></div>
           <div className="flex-1" />
           <div className="flex items-baseline gap-2"><span className="font-serif text-[28px] font-semibold">周守义</span><span className="text-xs flex items-center gap-1"><AudioLines size={12} />演示声音</span></div>
           <div className="text-sm">温和、爱讲老故事</div>
+          <div className="text-[11px] mt-1 opacity-80">{AVATAR_PRESET.label}</div>
         </div>
       </div>
 

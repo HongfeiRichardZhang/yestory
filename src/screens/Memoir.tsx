@@ -4,6 +4,7 @@ import { Screen } from '../components/Screen'
 import { LinearProgress, PageHeader, PrimaryButton, ProgressRing, SectionTitle, StatusPill } from '../components/ui'
 import { chapters, countFor, useStore } from '../store'
 import { TOPICS, topicNumber } from '../data/types'
+import { BookShelf } from './Books'
 
 export const MemoirCover = ({ name, height = 210 }: { name: string; height?: number }) => (
   <div className="relative overflow-hidden w-full" style={{ height, borderRadius: 18, background: '#DBD1BA' }} role="img" aria-label={`一生的故事 ${name}`}>
@@ -69,6 +70,7 @@ export default function MemoirScreen() {
         <PrimaryButton onClick={() => openOverlay({ kind: 'preview' })}>预览回忆录</PrimaryButton>
         <PrimaryButton fill="#EDE8D9" color="#49583F" onClick={() => openOverlay({ kind: 'ebook' })}>生成电子书</PrimaryButton>
       </div>
+      <BookShelf />
     </Screen>
   )
 }

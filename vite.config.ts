@@ -29,8 +29,15 @@ export default defineConfig({
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'],
+      // 书页图片较多，阅读时再缓存，不放进首次安装
+      globIgnores: ['books/**', 'preset/**'],
       // 录音较大，首次播放时再缓存
       runtimeCaching: [
+        {
+          urlPattern: /\/(books|preset)\/.*\.(webp|mp4|m4a)$/,
+          handler: 'CacheFirst',
+          options: { cacheName: 'books', rangeRequests: true, expiration: { maxEntries: 160 }, cacheableResponse: { statuses: [200] } },
+        },
         {
           urlPattern: /\/voice\/.*\.m4a$/,
           handler: 'CacheFirst',
