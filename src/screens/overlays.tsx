@@ -35,11 +35,12 @@ function AskSheet({ onClose }: { onClose: () => void }) {
   const [selected, setSelected] = useState<Topic | null>(null)
   const [custom, setCustom] = useState('')
   const [ai, setAi] = useState<{ phase: 'idle' | 'loading' | 'done' | 'error'; items: AiQuestion[]; msg?: string }>({ phase: 'idle', items: [] })
+  useEffect(() => { setAi({ phase: 'idle', items: [] }) }, [selected])
   const askAi = async () => {
+    if (!selected) { showToast('先在上面选一个人生主题'); return }
     setAi({ phase: 'loading', items: [] })
     const r = await suggestQuestions({
-      elderName: st.elderName, elderCall, topic: selected ?? undefined,
-      stories: stories.map(s => ({ title: s.title, topic: s.topic, summary: s.summary })), existing: questions.map(q => q.text),
+      elderName: st.elderName, elderCall, topic: selected, existing: questions.map(q => q.text),
     })
     if (r.ok) setAi({ phase: 'done', items: r.questions })
     else setAi({ phase: 'error', items: [], msg: r.error === 'busy' ? '问得有点频繁，请过一分钟再试。' : r.error === 'offline' ? '网络好像不通，请检查网络后再试。' : 'AI 暂时没有回应，请稍后再试。你也可以先从上面的主题里挑题。' })
@@ -87,8 +88,8 @@ function AskSheet({ onClose }: { onClose: () => void }) {
             <Card>
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-center gap-2"><span className="text-[17px] font-semibold text-ink">让 AI 帮我想想</span><span className="text-xs font-bold text-clay bg-clay/10 rounded-full px-2 py-0.5">AI 建议</span></div>
-                <div className="text-[13px] text-gray leading-relaxed">AI 辅助信息，人类最终选择。它会读{elderCall}讲过的故事，提几个值得追问的问题；{selected ? `这次围绕「${selected}」。` : '想限定主题，可以先在上面选一个。'}问不问，由你来定。</div>
-                <PrimaryButton fill="#49583F" disabled={ai.phase === 'loading'} onClick={askAi}>{ai.phase === 'loading' ? 'AI 正在读故事、想问题…' : ai.phase === 'done' ? '换一批' : 'AI 帮我想几个问题'}</PrimaryButton>
+                <div className="text-[13px] text-gray leading-relaxed">AI 辅助信息，人类最终选择。{selected ? `它会围绕「${selected}」，想几个可以问${elderCall}的问题。` : '先在上面选一个人生主题，它再围绕这个主题想几个问题。'}问不问，由你来定。</div>
+                <PrimaryButton fill="#49583F" disabled={ai.phase === 'loading' || !selected} onClick={askAi}>{ai.phase === 'loading' ? 'AI 正在想问题…' : !selected ? '先选一个主题' : ai.phase === 'done' ? '换一批' : `AI 帮我想「${selected}」的问题`}</PrimaryButton>
                 {ai.phase === 'loading' && <div className="flex items-center gap-2 text-sm text-gray" role="status"><Spinner size={16} />一般需要 5 到 15 秒</div>}
                 {ai.phase === 'error' && <p className="m-0 text-sm text-clay" role="alert">{ai.msg}</p>}
                 {ai.phase === 'done' && ai.items.length === 0 && <p className="m-0 text-sm text-gray">这次没想出新问题，换一批试试。</p>}

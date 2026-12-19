@@ -7,8 +7,7 @@ export interface AiQuestion { text: string; topic: Topic; reason: string }
 export type AiError = 'busy' | 'offline' | 'unavailable'
 
 export async function suggestQuestions(p: {
-  elderName: string; elderCall: string; topic?: Topic
-  stories: { title: string; topic: string; summary: string }[]; existing: string[]
+  elderName: string; elderCall: string; topic: Topic; existing: string[]
 }): Promise<{ ok: true; questions: AiQuestion[] } | { ok: false; error: AiError }> {
   try {
     const r = await fetch(`${AI_URL}/questions`, {
