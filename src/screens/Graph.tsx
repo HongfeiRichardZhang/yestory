@@ -43,7 +43,7 @@ export function GraphPage() {
 
   const fit = useCallback((w = size.w, h = size.h) => {
     const b = bounds(graph, visibleRef.current)
-    const top = 56, bottom = 230, availH = h - top - bottom
+    const top = 56, bottom = 310, availH = h - top - bottom
     const k = Math.min((w - 16) / (b.x1 - b.x0), availH / (b.y1 - b.y0), 1.6)
     view.current = { k, x: -((b.x0 + b.x1) / 2) * k, y: -((b.y0 + b.y1) / 2) * k + (top + availH / 2 - h / 2) }
     tick()
