@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, ArrowUp, BadgeCheck, BatteryLow, ChevronRight, CirclePause, CircleHelp, WifiOff, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, BadgeCheck, BatteryLow, ChevronRight, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Avatar, Card, PlusCircle, XMark, TOPIC_TINT, LinearProgress } from '../components/ui'
 import { chapters, notices, reviewQueue, spokenVersion, suggestions, useStore } from '../store'
@@ -12,7 +12,6 @@ export default function HomeScreen() {
   const st = useStore()
   const { stories, questions, elderCall, elderName, userName, device, push, openOverlay, setTab, addQuestion, removeQuestion } = st
   const [draft, setDraft] = useState('')
-  const [hint, setHint] = useState(true)
   const queue = reviewQueue(stories)
   const urgent = notices(st).find(n => n.urgent)
   const sugg = suggestions(st)
@@ -36,13 +35,6 @@ export default function HomeScreen() {
         <Avatar text={userName.slice(0, 1)} size={42} />
       </header>
 
-      {hint && (
-        <div className="flex items-center gap-2 rounded-xl bg-sage/50 px-3 py-2 text-xs text-olive" role="note">
-          <span className="flex-1">这是 Yestory 的网页演示版：无需登录，人物与故事均为虚构，刷新页面会重置。</span>
-          <button onClick={() => setHint(false)} aria-label="关闭提示" className="p-1"><X size={14} /></button>
-        </div>
-      )}
-
       {urgent && (() => {
         const Icon = NOTICE_ICON[urgent.icon]
         return (
@@ -56,7 +48,6 @@ export default function HomeScreen() {
       <section className="rounded-[22px] bg-olive p-[18px] flex flex-col gap-3.5" aria-label={`问问${elderCall}`}>
         <div className="flex flex-col gap-1">
           <h2 className="m-0 text-[26px] font-bold text-white">问问{elderCall}</h2>
-          <p className="m-0 text-[13px]" style={{ color: 'rgba(237,232,217,.85)' }}>想听什么故事，让机器人替你去问</p>
         </div>
 
         <div className="flex flex-col gap-2.5">
