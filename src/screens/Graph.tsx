@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { Maximize, Minus, Plus, X } from 'lucide-react'
+import { Download, Maximize, Minus, Plus, X } from 'lucide-react'
 import { NavPage, StatusPill } from '../components/ui'
 import { useStore } from '../store'
-import { bounds, buildGraph, FILTER_TYPES, stepLayout, TYPE_META, type GNode, type NodeType } from '../lib/graph'
+import { bounds, buildGraph, exportGraph, FILTER_TYPES, stepLayout, toCypher, TYPE_META, type GNode, type NodeType } from '../lib/graph'
 import { cn } from '../lib/format'
 
 const back = () => history.back()
@@ -117,12 +117,25 @@ export function GraphPage() {
   const storyOf = (n: GNode) => stories.find(s => s.id === n.storyId)
   const links = (id: string) => [...graph.adj.get(id)!].map(i => graph.byId.get(i)!).filter(Boolean)
   const open = (id: string) => push({ name: 'story', id })
+  const rel = (a: string, b: string) => graph.links.find(l => l.label && ((l.a === a && l.b === b) || (l.a === b && l.b === a)))?.label
+  const save = (name: string, text: string, mime: string) => {
+    const url = URL.createObjectURL(new Blob([text], { type: mime }))
+    const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
+    useStore.getState().showToast(`已导出 ${name}`)
+  }
+  const exportJson = () => save(`${elderName}-人生图谱.json`, JSON.stringify(exportGraph(graph, stories, elderName), null, 2), 'application/json')
+  const exportCypher = () => save(`${elderName}-人生图谱.cypher`, toCypher(graph, stories, elderName), 'text/plain')
 
   const panel = () => {
     if (!sel) return (
       <div className="text-[15px] text-ink leading-relaxed">
         <div className="font-semibold mb-1">{elderName}的人生图谱</div>
         <div className="text-gray">点一个圆点，看它和谁有关。可以拖动圆点、拖动画布，双指放大缩小。</div>
+        <div className="text-[13px] text-gray mt-2">共 {graph.nodes.length} 个节点 · {graph.links.length} 条关系</div>
+        <div className="flex gap-2 mt-2">
+          <button onClick={exportJson} className="press h-10 px-3 rounded-full bg-white text-[14px] flex items-center gap-1.5" style={{ boxShadow: '0 1px 5px rgba(0,0,0,.08)' }}><Download size={16} />导出 JSON</button>
+          <button onClick={exportCypher} className="press h-10 px-3 rounded-full bg-white text-[14px] flex items-center gap-1.5" style={{ boxShadow: '0 1px 5px rgba(0,0,0,.08)' }}><Download size={16} />导出 Neo4j 语句</button>
+        </div>
       </div>
     )
     const s = storyOf(sel)
@@ -130,7 +143,7 @@ export function GraphPage() {
       <div className="flex flex-wrap gap-2 mt-2">
         {list.map(n => (
           <button key={n.id} onClick={() => setSelected(n.id)} className="press h-9 px-3 rounded-full bg-white text-[14px] flex items-center gap-1.5" style={{ boxShadow: '0 1px 5px rgba(0,0,0,.08)' }}>
-            <span className="w-2.5 h-2.5 rounded-full" style={{ background: TYPE_META[n.type].color }} />{n.type === 'doubt' ? '待确认的疑问' : n.label}
+            <span className="w-2.5 h-2.5 rounded-full" style={{ background: TYPE_META[n.type].color }} />{n.type === 'doubt' ? '待确认的疑问' : n.label}{rel(sel!.id, n.id) && <span className="text-gray">· {rel(sel!.id, n.id)}</span>}
           </button>
         ))}
       </div>
@@ -153,6 +166,7 @@ export function GraphPage() {
         {sel.type === 'doubt' && chips(ln)}
         {sel.type === 'topic' && <><div className="text-[15px] text-gray">这一章里有 {ln.filter(n => n.type === 'story').length} 个故事</div>{chips(ln.filter(n => n.type === 'story'))}</>}
         {sel.type === 'elder' && <div className="text-[15px] text-gray">一共讲了 {stories.length} 个故事，涉及 {graph.nodes.filter(n => ['person', 'place', 'time', 'thing'].includes(n.type)).length} 个人物、地点和物件。</div>}
+        {rel('elder', sel.id) && <div className="text-[15px]">是{elderName}的 <b>{rel('elder', sel.id)}</b></div>}
         {['person', 'place', 'time', 'thing'].includes(sel.type) && <><div className="text-[15px] text-gray">在 {ln.length} 个故事里出现过</div>{chips(ln)}</>}
         {sel.storyId && <button onClick={() => open(sel.storyId!)} className="press mt-1 h-11 rounded-full bg-olive text-white text-[16px] font-semibold">{sel.type === 'doubt' ? '去故事里确认' : '打开这个故事'}</button>}
       </div>
@@ -169,8 +183,14 @@ export function GraphPage() {
               if (!visible.has(l.a) || !visible.has(l.b)) return null
               const a = graph.byId.get(l.a)!, b = graph.byId.get(l.b)!
               const on = sel && (l.a === sel.id || l.b === sel.id)
-              return <line key={l.a + l.b} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? '#49583F' : '#BDB8A6'} strokeWidth={(on ? 2.6 : 1.4) / Math.max(v.k, 0.8)}
-                opacity={!sel || on ? 0.85 : 0.15} strokeDasharray={graph.byId.get(l.b)!.type === 'doubt' ? '5 4' : undefined} />
+              return (
+                <g key={l.a + l.b}>
+                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? '#49583F' : l.label ? '#9AA58E' : '#BDB8A6'} strokeWidth={(on ? 2.6 : l.label ? 1.8 : 1.4) / Math.max(v.k, 0.8)}
+                    opacity={!sel || on ? 0.85 : 0.15} strokeDasharray={graph.byId.get(l.b)!.type === 'doubt' ? '5 4' : undefined} />
+                  {l.label && (on || v.k >= 1.5) && <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2} textAnchor="middle" dy="0.35em" fontSize={labelSize * 0.92} fill="#49583F" fontWeight={600}
+                    stroke={BG} strokeWidth={3.5 / Math.min(Math.max(v.k, 0.7), 2)} paintOrder="stroke">{l.label}</text>}
+                </g>
+              )
             })}
             {graph.nodes.map(n => {
               if (!visible.has(n.id)) return null

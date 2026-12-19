@@ -1,6 +1,7 @@
 import type { Consent, Device, DeviceSettings, Member, Question, Segment, Story, StoryStatus, Topic } from './types'
 import { buildConsents, uid } from './mock'
 import VOICE_SECONDS from './voiceDurations.json'
+import { chenMore, liuMore } from './moreStories'
 
 const B = import.meta.env.BASE_URL
 const DAY = 86_400_000
@@ -23,7 +24,7 @@ export interface ProfileMeta {
   avatarQuestions?: Partial<Record<Topic, string[]>>
 }
 
-type Spec = { title: string; topic: Topic; ago: number; summary: string; texts: string[]; status?: StoryStatus; flags?: Record<number, string>; teller?: string }
+export type Spec = { title: string; topic: Topic; ago: number; summary: string; texts: string[]; status?: StoryStatus; flags?: Record<number, string>; teller?: string }
 const seg = (text: string, flag?: string): Segment => ({ id: uid('seg'), text, flag: flag ?? null })
 const story = (sp: Spec): Story => {
   const joined = sp.texts.join('')
@@ -161,12 +162,12 @@ const withVoice = (id: string, b: Bundle): Bundle => ({
 export const buildBundle = (id: string): Bundle => withVoice(id, buildRaw(id))
 const buildRaw = (id: string): Bundle => {
   if (id === 'liu') return {
-    stories: liuStories.map(story), questions: [q('奶奶，您做过的衣裳里，哪一件最难忘？', '职业生涯'), q('奶奶，您小时候最爱的一块布是什么颜色？', '童年经历', '自定义')],
+    stories: [...liuStories, ...liuMore].map(story), questions: [q('奶奶，您做过的衣裳里，哪一件最难忘？', '职业生涯'), q('奶奶，您小时候最爱的一块布是什么颜色？', '童年经历', '自定义')],
     members: members([['刘桂芳', '奶奶', '故事讲述者'], ['鸿飞', '你', '管理员'], ['周悦', '妹妹', '家庭成员']]),
     consents: buildConsents().map(c => c.item === '数字人' ? { ...c, granted: false, date: undefined } : c), devices: [device('FM-D4E5F6', '奶奶的记忆机器人', '刘桂芳', '卧室', 88, 0.5)], device: settings('奶奶的记忆机器人', '卧室', 0.5),
   }
   return {
-    stories: chenStories.map(story), questions: [q('爷爷，您和阿良后来还见面吗？', '童年经历'), q('爷爷，您最得意的一幅画是哪一张？', '职业生涯', '自定义'), q('爷爷，您想让我给南湖画一张什么样的画？', '人生感悟')],
+    stories: [...chenStories, ...chenMore].map(story), questions: [q('爷爷，您和阿良后来还见面吗？', '童年经历'), q('爷爷，您最得意的一幅画是哪一张？', '职业生涯', '自定义'), q('爷爷，您想让我给南湖画一张什么样的画？', '人生感悟')],
     members: members([['陈海生', '爷爷', '故事讲述者'], ['林秋月', '奶奶', '家庭成员'], ['鸿飞', '你', '管理员']]),
     consents: buildConsents(), devices: [device('FM-K2L3M4', '爷爷的记忆机器人', '陈海生', '书房', 54, 0.7)], device: settings('爷爷的记忆机器人', '书房', 0.7),
   }
