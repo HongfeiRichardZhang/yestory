@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUp, BatteryLow, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
+import { ArrowUp, BatteryLow, ChevronsUpDown, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Avatar, Card, PlusCircle, XMark, TOPIC_TINT } from '../components/ui'
 import { notices, reviewQueue, spokenVersion, suggestions, useStore } from '../store'
@@ -9,7 +9,7 @@ const NOTICE_ICON = { 'wifi-off': WifiOff, battery: BatteryLow, pause: CirclePau
 
 export default function HomeScreen() {
   const st = useStore()
-  const { stories, questions, elderCall, userName, device, push, openOverlay, addQuestion, removeQuestion } = st
+  const { stories, questions, elderCall, elderName, userName, device, push, openOverlay, addQuestion, removeQuestion } = st
   const [draft, setDraft] = useState('')
   const queue = reviewQueue(stories)
   const urgent = notices(st).find(n => n.urgent)
@@ -30,7 +30,10 @@ export default function HomeScreen() {
           <h1 className="m-0 text-[28px] font-medium text-ink leading-tight">{greeting()}，{userName}</h1>
           <p className="m-0 text-sm text-gray">{queue.length === 0 ? '所有故事都已核对，去听听新的吧。' : `${elderCall}最近讲了新故事。`}</p>
         </div>
-        <Avatar text={userName.slice(0, 1)} size={42} />
+        <button onClick={() => openOverlay({ kind: 'profiles' })} aria-label={`当前档案：${elderName}，点击切换`}
+          className="press shrink-0 h-11 pl-1.5 pr-3 rounded-full flex items-center gap-1.5 bg-white" style={{ boxShadow: '0 1px 8px rgba(0,0,0,.1)' }}>
+          <Avatar text={elderName.slice(-1)} size={34} /><span className="text-[15px] font-semibold text-ink">{elderName}</span><ChevronsUpDown size={16} className="text-gray" />
+        </button>
       </header>
 
       {urgent && (() => {

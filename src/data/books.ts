@@ -15,6 +15,7 @@ export interface Book {
 export const BOOKS: Book[] = [
   { id: 'zaoshu', title: '枣树下的竹竿', teller: '周守义', family: '周家', dedication: '讲给小满的故事', memories: 64, pages: 28, dir: 'zaoshu' },
   { id: 'chelin', title: '车铃响了两下', teller: '周守义', family: '周家', dedication: '讲给小满的故事 · 肖像版', pages: 24, dir: 'chelin' },
+  { id: 'liu', title: '针线里的春秋', teller: '刘桂芳', family: '周家', dedication: '漫画传记', memories: 13, pages: 11, dir: 'liu' },
   { id: 'zhichuan', title: '纸船与风车', teller: '陈海生', family: '陈家', dedication: '讲给豆豆的故事', memories: 32, pages: 16, dir: 'zhichuan' },
 ]
 

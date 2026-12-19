@@ -7,10 +7,13 @@ import { useStore } from '../store'
 /** 回忆录页里的「家里的回忆集」书架：预设的已出版书籍，点封面即可阅读 */
 export function BookShelf() {
   const push = useStore(s => s.push)
+  const elderName = useStore(s => s.elderName)
+  const books = BOOKS.filter(b => b.teller === elderName)
+  if (books.length === 0) return null
   return (
     <section className="flex flex-col gap-3">
       <SectionTitle title="家里的回忆集" />
-      {BOOKS.map(b => (
+      {books.map(b => (
         <button key={b.id} onClick={() => push({ name: 'book', id: b.id })} aria-label={`阅读《${b.title}》`}
           className="press w-full flex gap-4 p-3.5 text-left" style={{ borderRadius: 22, background: '#FEFCF6', border: '1px solid #E2DCCE' }}>
           <img src={pageUrl(b, 1)} alt={`《${b.title}》封面`} width={96} height={144} loading="lazy"

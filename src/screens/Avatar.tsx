@@ -6,6 +6,7 @@ import { useStore } from '../store'
 import { AVATAR_QUESTIONS, TOPICS, type Topic } from '../data/types'
 import { answerFor, type AvatarReply } from '../lib/avatarDemo'
 import { AVATAR_PRESET } from '../data/preset'
+import { PROFILES } from '../data/profiles'
 
 const GREEN = '#175947'
 
@@ -14,7 +15,9 @@ type Phase = 'offline' | 'connecting' | 'ready' | 'thinking' | 'speaking' | 'rec
 interface SR { start: () => void; stop: () => void; abort: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; lang: string; interimResults: boolean }
 
 export default function AvatarScreen() {
-  const { stories, elderCall, elderPhoto, setElderPhoto, addQuestion, showToast } = useStore()
+  const { stories, elderCall, elderName, profileId, elderPhoto, setElderPhoto, addQuestion, showToast } = useStore()
+  const meta = PROFILES.find(p => p.id === profileId) ?? PROFILES[0]
+  const questionsFor = (t: Topic) => meta.avatarQuestions?.[t] ?? AVATAR_QUESTIONS[t].map(q => q.replace(/^爷爷，/, `${elderCall}，`))
   const [phase, setPhase] = useState<Phase>('offline')
   const [draft, setDraft] = useState('')
   const [topic, setTopic] = useState<Topic>('童年经历')
@@ -49,7 +52,7 @@ export default function AvatarScreen() {
     setAsked(text); setReply(null); setShown(''); setPhase('thinking')
     timers.current.push(setTimeout(() => {
       const preset = AVATAR_PRESET.answers[text]
-      const r: AvatarReply = preset ? { text: preset.text, source: preset.source, known: true, audio: preset.audio } : answerFor(text, stories)
+      const r: AvatarReply = preset ? { text: preset.text, source: preset.source, known: true, audio: preset.audio } : answerFor(text, stories, elderCall)
       if (r.audio) playClip(r.audio)   // 若浏览器拦截自动播放，用户点「朗读」即可
       setReply(r); setPhase('speaking')
       let i = 0
@@ -96,14 +99,14 @@ export default function AvatarScreen() {
       <div className="relative overflow-hidden" style={{ aspectRatio: '0.96', borderRadius: 24, background: 'linear-gradient(135deg, rgba(23,89,71,.8), #175947)' }}>
         {!elderPhoto && AVATAR_PRESET.idleVideo
           ? <video src={AVATAR_PRESET.idleVideo} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />
-          : <img src={elderPhoto ?? AVATAR_PRESET.portrait} alt={elderPhoto ? '老人的照片' : '数字人预设形象（占位）'}
+          : <img src={elderPhoto ?? meta.portrait} alt={elderPhoto ? '老人的照片' : '数字人预设形象（占位）'}
               className={`absolute inset-0 w-full h-full object-cover ${!elderPhoto && connected ? (phase === 'speaking' ? 'avatar-speak' : 'avatar-idle') : ''}`} style={{ objectPosition: 'center 22%' }} />}
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 50%, rgba(0,0,0,.66))' }} />
         <div className="absolute inset-0 p-[17px] flex flex-col text-white">
           <div className="flex"><span className="text-xs font-medium px-2.5 py-1.5 rounded-full" style={{ background: 'rgba(0,0,0,.42)' }}>AI 合成形象</span></div>
           <div className="flex-1" />
-          <div className="flex items-baseline gap-2"><span className="font-serif text-[28px] font-semibold">周守义</span></div>
-          <div className="text-sm">温和、爱讲老故事</div>
+          <div className="flex items-baseline gap-2"><span className="font-serif text-[28px] font-semibold">{elderName}</span></div>
+          <div className="text-sm">{meta.tagline}</div>
         </div>
       </div>
 
@@ -121,7 +124,7 @@ export default function AvatarScreen() {
           {phase !== 'speaking' && (
             <div className="flex gap-2 flex-wrap">
               {reply.audio && <button onClick={() => toggleClip(reply.audio!)} className="press text-xs rounded-full px-3 py-1.5 flex items-center gap-1" style={{ background: 'rgba(23,89,71,.09)', color: GREEN }}>{playing ? <><Square size={12} fill="currentColor" />停止</> : <><Volume2 size={13} />朗读</>}</button>}
-              {!reply.known && <button onClick={() => { addQuestion(`${elderCall}，${asked.replace(/^爷爷，/, '')}`, undefined, '自定义'); showToast('已加入今晚的提问') }}
+              {!reply.known && <button onClick={() => { addQuestion(`${elderCall}，${asked.replace(/^[^，]{1,3}，/, '')}`, undefined, '自定义'); showToast('已加入今晚的提问') }}
                 className="press text-xs rounded-full px-3 py-1.5" style={{ background: 'rgba(189,108,82,.12)', color: '#BD6C52' }}>让机器人今晚问问{elderCall}</button>}
             </div>
           )}
@@ -145,9 +148,9 @@ export default function AvatarScreen() {
                 style={{ background: topic === t ? GREEN : 'rgba(23,89,71,.1)', color: topic === t ? '#fff' : GREEN }}>{t}</button>
             ))}
           </div>
-          {AVATAR_QUESTIONS[topic].map(q => (
+          {questionsFor(topic).map(q => (
             <button key={q} onClick={() => ask(q)} className="press flex items-center gap-2.5 p-3.5 rounded-[14px] text-left" style={{ background: 'rgba(255,255,255,.78)' }}>
-              <span className="flex-1 text-sm">{q.replace('爷爷，', '')}</span><ArrowUpRight size={15} strokeWidth={2.6} style={{ color: GREEN }} />
+              <span className="flex-1 text-sm">{q.replace(/^[^，]{1,3}，/, '')}</span><ArrowUpRight size={15} strokeWidth={2.6} style={{ color: GREEN }} />
             </button>
           ))}
         </div>
@@ -162,7 +165,7 @@ export default function AvatarScreen() {
             {phase === 'ready' && (
               <div className="flex items-center gap-2 bg-white rounded-2xl py-2 pl-4 pr-2.5">
                 <input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && draft.trim()) { ask(draft); setDraft('') } }} enterKeyHint="send"
-                  placeholder={`想问${elderCall}什么？`} aria-label="想问爷爷什么" maxLength={300} className="flex-1 min-w-0 text-base bg-transparent" />
+                  placeholder={`想问${elderCall}什么？`} aria-label={`想问${elderCall}什么`} maxLength={300} className="flex-1 min-w-0 text-base bg-transparent" />
                 <button onClick={() => { ask(draft); setDraft('') }} disabled={!draft.trim()} aria-label="提交问题" className="disabled:opacity-40" style={{ color: GREEN }}>
                   <span className="w-9 h-9 rounded-full flex items-center justify-center text-white" style={{ background: GREEN }}><ArrowUp size={20} strokeWidth={2.6} /></span>
                 </button>

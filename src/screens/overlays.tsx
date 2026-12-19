@@ -3,6 +3,8 @@ import { Download, Share } from 'lucide-react'
 import { Card, FormRow, FormSection, PlusCircle, PrimaryButton, SectionTitle, Sheet, Spinner, Switch, TOPIC_TINT } from '../components/ui'
 import { PlayerCard } from '../components/Player'
 import { MemoirCover } from './Memoir'
+import { PROFILES } from '../data/profiles'
+import { Avatar } from '../components/ui'
 import { chapters, countFor, polished, spokenVersion, useStore } from '../store'
 import { SAMPLE_QUESTIONS, TOPICS, TOPIC_SUBTITLE, topicNumber, type Topic } from '../data/types'
 import { usePlayer } from '../lib/player'
@@ -20,6 +22,7 @@ export function Overlays() {
     case 'addDevice': return <AddDeviceSheet onClose={onClose} />
     case 'ebook': return <EbookSheet onClose={onClose} />
     case 'preview': return <Preview onClose={onClose} />
+    case 'profiles': return <ProfileSheet onClose={onClose} />
     default: return null
   }
 }
@@ -237,3 +240,32 @@ function Preview({ onClose }: { onClose: () => void }) {
 }
 
 
+
+// ---------------------------------------------------------------- 切换档案
+function ProfileSheet({ onClose }: { onClose: () => void }) {
+  const { profileId, switchProfile } = useStore()
+  return (
+    <Sheet title="切换档案" onClose={onClose} left={<span />}
+      right={close => <button onClick={close} className="press h-10 px-4 rounded-full bg-white/80 text-base font-semibold text-olive" style={{ boxShadow: '0 1px 8px rgba(0,0,0,.1)' }}>完成</button>}>
+      {close => (
+        <div className="flex-1 scroll-y p-5 flex flex-col gap-3">
+          <p className="m-0 text-[15px] text-gray">每位老人有自己的故事、回忆录和数字人。</p>
+          {PROFILES.map(p => {
+            const on = p.id === profileId
+            return (
+              <button key={p.id} onClick={() => { if (on) { close(); return } close(); setTimeout(() => switchProfile(p.id), 260) }} aria-pressed={on}
+                className="press flex items-center gap-3.5 p-3.5 rounded-[20px] text-left" style={{ background: on ? '#E4EBDA' : '#FEFCF6', border: `1.5px solid ${on ? '#637857' : '#E2DCCE'}` }}>
+                <Avatar text={p.elderName.slice(-1)} size={52} fill={on ? '#fff' : '#D0DAC4'} />
+                <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                  <span className="text-[17px] font-bold text-ink">{p.elderName} · {p.elderCall}</span>
+                  <span className="text-[14px] text-gray">{p.familyName} · {p.tagline}</span>
+                </div>
+                {on && <span className="text-[14px] font-semibold text-olive">正在查看</span>}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </Sheet>
+  )
+}

@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import {
-  buildConsents, buildDevices, buildMembers, buildQuestions, buildStories, uid,
-} from './data/mock'
+import { uid } from './data/mock'
+import { buildBundle, PROFILES, type Bundle } from './data/profiles'
 import {
   SAMPLE_QUESTIONS, TOPICS,
   type ChatPace, type Consent, type Device, type DeviceSettings, type Member, type Question, type Story, type Topic,
@@ -27,10 +26,12 @@ export type Overlay =
   | { kind: 'ebook' }
   | { kind: 'preview' }
   | { kind: 'photo' }
+  | { kind: 'profiles' }
 
 export interface Notice { icon: 'wifi-off' | 'battery' | 'pause' | 'question'; text: string; urgent: boolean }
 
 interface State {
+  profileId: string; saved: Record<string, Bundle>
   userName: string; elderName: string; elderCall: string; familyName: string
   stories: Story[]; questions: Question[]; members: Member[]; consents: Consent[]
   devices: Device[]; device: DeviceSettings
@@ -48,6 +49,7 @@ interface State {
   closeOverlay: (fromPop?: boolean) => void
   showToast: (t: string) => void
   setElderPhoto: (url: string | null) => void
+  switchProfile: (id: string) => void
 
   setDuration: (id: string, seconds: number) => void
   confirm: (id: string) => void
@@ -82,13 +84,9 @@ export const useStore = create<State>((set, get) => {
     set(s => ({ stories: s.stories.map(x => x.id === id ? f(x) : x) }))
 
   return {
-    userName: '周明', elderName: '周守义', elderCall: '爷爷', familyName: '周家',
-    stories: buildStories(), questions: buildQuestions(), members: buildMembers(), consents: buildConsents(),
-    devices: buildDevices(),
-    device: {
-      name: '爷爷的记忆机器人', room: '客厅', talkedTodayMinutes: 12, askTime: '19:00', sessionMinutes: 15,
-      dndEnabled: true, dndStart: '12:00', dndEnd: '14:00', volume: 0.6,
-    },
+    profileId: 'zhou', saved: {},
+    userName: PROFILES[0].userName, elderName: PROFILES[0].elderName, elderCall: PROFILES[0].elderCall, familyName: PROFILES[0].familyName,
+    ...buildBundle('zhou'),
     enabledTopics: [...TOPICS], pace: '适中', busyDevices: [],
     tab: 'home',
     stacks: { home: [], library: [], avatar: [], memoir: [], family: [] },
@@ -109,6 +107,19 @@ export const useStore = create<State>((set, get) => {
       toastTimer = setTimeout(() => set({ toast: null }), 1500)
     },
     setElderPhoto: url => set({ elderPhoto: url }),
+    switchProfile: id => {
+      const s = get(); const meta = PROFILES.find(p => p.id === id)
+      if (!meta || id === s.profileId) return
+      const cur: Bundle = { stories: s.stories, questions: s.questions, members: s.members, consents: s.consents, devices: s.devices, device: s.device }
+      const next = s.saved[id] ?? buildBundle(id)
+      set({
+        saved: { ...s.saved, [s.profileId]: cur }, profileId: id, ...next,
+        userName: meta.userName, elderName: meta.elderName, elderCall: meta.elderCall, familyName: meta.familyName,
+        enabledTopics: [...TOPICS], pace: '适中', elderPhoto: null, overlay: null, tab: 'home',
+        stacks: { home: [], library: [], avatar: [], memoir: [], family: [] },
+      })
+      get().showToast(`已切换到${meta.elderName}${meta.elderCall === '爷爷' ? '爷爷' : '奶奶'}的档案`)
+    },
 
     setDuration: (id, seconds) => patchStory(id, s => ({ ...s, duration: seconds })),
 

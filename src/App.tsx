@@ -32,7 +32,7 @@ function TabBar() {
             className={cn('press flex-1 h-full rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors', active ? 'text-olive' : 'text-ink')}
             style={{ background: active ? 'rgba(73,88,63,.10)' : 'transparent' }}>
             {t.icon(active)}
-            <span className="text-[10px] font-medium leading-none">{t.label}</span>
+            <span className="text-xs font-medium leading-none">{t.label}</span>
           </button>
         )
       })}
@@ -70,6 +70,7 @@ function TabStack({ tab, children }: { tab: Tab; children: React.ReactNode }) {
 
 export default function App() {
   const toast = useStore(s => s.toast)
+  const pid = useStore(s => s.profileId)
 
   // 手机的返回键 / 浏览器后退：先关弹层，再退一层页面
   useEffect(() => {
@@ -85,11 +86,11 @@ export default function App() {
 
   return (
     <div className="device">
-      <TabStack tab="home"><HomeScreen /></TabStack>
-      <TabStack tab="library"><LibraryScreen /></TabStack>
-      <TabStack tab="avatar"><AvatarScreen /></TabStack>
-      <TabStack tab="memoir"><MemoirScreen /></TabStack>
-      <TabStack tab="family"><FamilyScreen /></TabStack>
+      <TabStack key={`h${pid}`} tab="home"><HomeScreen /></TabStack>
+      <TabStack key={`l${pid}`} tab="library"><LibraryScreen /></TabStack>
+      <TabStack key={`a${pid}`} tab="avatar"><AvatarScreen /></TabStack>
+      <TabStack key={`m${pid}`} tab="memoir"><MemoirScreen /></TabStack>
+      <TabStack key={`f${pid}`} tab="family"><FamilyScreen /></TabStack>
       <TabBar />
       <Overlays />
       <Toast text={toast} />
