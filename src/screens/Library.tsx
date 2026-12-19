@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Search, SearchX } from 'lucide-react'
+import { BadgeCheck, ChevronRight, Search, SearchX } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Card, LinearProgress, PageHeader, StatusPill, StoryArt } from '../components/ui'
-import { chapters, polished, storiesByDate, useStore } from '../store'
+import { chapters, polished, reviewQueue, storiesByDate, useStore } from '../store'
 import { formatDuration } from '../lib/format'
 import { TOPICS, type Story, type Topic } from '../data/types'
 
@@ -25,6 +25,7 @@ export const StoryCard = ({ story }: { story: Story }) => (
 export default function LibraryScreen() {
   const stories = useStore(s => s.stories)
   const push = useStore(s => s.push)
+  const queue = reviewQueue(stories)
   const done = chapters(stories).length
   const confirmed = stories.filter(s => s.status === 'confirmed').length
   const [query, setQuery] = useState('')
@@ -41,6 +42,24 @@ export default function LibraryScreen() {
 
   return (
     <Screen className="flex flex-col gap-4">
+      {/* 待核对：核对属于记忆库的数据管理，放在最上面 */}
+      {queue[0] ? (
+        <button onClick={() => push({ name: 'story', id: queue[0].id })} className="press text-left">
+          <Card pad={14} fill="rgba(208,218,196,.45)" stroke={false}>
+            <div className="flex items-center gap-3.5">
+              <div className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-olive" style={{ background: 'rgba(208,218,196,.7)' }}><BadgeCheck size={22} strokeWidth={1.7} /></div>
+              <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
+                <span className="text-xs font-bold text-clay">{queue.length} 个故事等你核对</span>
+                <span className="text-base font-semibold text-ink truncate">{queue[0].title}</span>
+              </div>
+              <span className="text-[13px] font-semibold text-olive">去核对</span>
+              <ChevronRight size={14} strokeWidth={2.6} className="text-olive" />
+            </div>
+          </Card>
+        </button>
+      ) : (
+        <Card><span className="flex items-center gap-2 text-[15px] font-semibold text-olive"><BadgeCheck size={18} />所有故事都核对好了</span></Card>
+      )}
       <label className="flex items-center gap-2 h-11 px-3.5 rounded-full bg-black/[.06] text-gray">
         <Search size={17} />
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索故事、人物或地点" aria-label="搜索故事" className="flex-1 min-w-0 bg-transparent text-base text-ink" />

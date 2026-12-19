@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUp, BadgeCheck, BatteryLow, ChevronRight, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
+import { ArrowUp, BatteryLow, CirclePause, CircleHelp, WifiOff } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Avatar, Card, PlusCircle, XMark, TOPIC_TINT } from '../components/ui'
 import { notices, reviewQueue, spokenVersion, suggestions, useStore } from '../store'
@@ -99,26 +99,6 @@ export default function HomeScreen() {
           <button onClick={() => openOverlay({ kind: 'ask' })} className="text-[13px] font-semibold text-cream">更多题目 ›</button>
         </div>
       </section>
-
-      {/* 待核对 */}
-      {queue[0] ? (
-        <button onClick={() => push({ name: 'story', id: queue[0].id })} className="press text-left">
-          <Card pad={14} fill="rgba(208,218,196,.45)" stroke={false}>
-            <div className="flex items-center gap-3.5">
-              <div className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-olive" style={{ background: 'rgba(208,218,196,.7)' }}><BadgeCheck size={22} strokeWidth={1.7} /></div>
-              <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
-                <span className="text-xs font-bold text-clay">{queue.length} 个故事等你核对</span>
-                <span className="text-base font-semibold text-ink truncate">{queue[0].title}</span>
-              </div>
-              <span className="text-[13px] font-semibold text-olive">去核对</span>
-              <ChevronRight size={14} strokeWidth={2.6} className="text-olive" />
-            </div>
-          </Card>
-        </button>
-      ) : (
-        <Card><span className="flex items-center gap-2 text-[15px] font-semibold text-olive"><BadgeCheck size={18} />所有故事都核对好了</span></Card>
-      )}
-
     </Screen>
   )
 }
