@@ -195,7 +195,7 @@ export function GraphPage() {
             {graph.nodes.map(n => {
               if (!visible.has(n.id)) return null
               const c = TYPE_META[n.type].color, isSel = sel?.id === n.id, pending = n.type === 'story' && !n.confirmed
-              const showLabel = lit(n.id) && (n.r >= 15 || sel || v.k >= 0.9 || n.type !== 'story')
+              const showLabel = lit(n.id) && (!!sel || v.k >= 1.15 || n.type === 'elder' || n.type === 'topic' || (n.type !== 'story' && n.type !== 'doubt' && n.r >= 14))
               return (
                 <g key={n.id} data-nid={n.id} transform={`translate(${n.x} ${n.y})`} opacity={lit(n.id) ? 1 : 0.2} style={{ cursor: 'pointer' }}>
                   <circle r={n.r + 12} fill="transparent" />
